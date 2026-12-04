@@ -3,84 +3,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
-  <meta name="description" content="Инженерный калькулятор режимов лазерной обработки, времени работы и себестоимости.">
-  <title>Калькулятор лазерной обработки</title>
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Инженерный калькулятор режимов лазерной обработки, времени работы и себестоимости для лаборатории лазерных технологий Национального детского технопарка (НДТП).">
+  <title>Калькулятор лазерной обработки · Лаборатория НДТП</title>
   <style>
     /* =========================================================
-       БАЗОВЫЕ НАСТРОЙКИ И ЦВЕТОВАЯ СИСТЕМА
+       1. ДИЗАЙН-ТОКЕНЫ И СВЕТЛАЯ ИНЖЕНЕРНАЯ ПАЛИТРА (LIGHT MODE)
+       Стиль: облачные CAD-системы, Notion и Stripe
        ========================================================= */
     :root {
-      --bg: #080b0e;
-      --bg-soft: #0c1115;
-      --panel: #10161b;
-      --panel-raised: #141c22;
-      --panel-hover: #182229;
-      --line: #26323a;
-      --line-soft: #1c262d;
-      --text: #e8eef1;
-      --text-soft: #b2bec5;
-      --muted: #788790;
-      --accent: #f3a712;
-      --accent-rgb: 243, 167, 18;
-      --accent-contrast: #171006;
-      --success: #52d68a;
-      --warning: #ffbd59;
-      --danger: #ff7b72;
-      --info: #65c7e8;
-      --radius: 14px;
-      --radius-sm: 9px;
-      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+      --bg-page: #F4F6F9;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-muted: #F1F5F9;
+
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --text-primary: #1E293B;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --accent-blue: #2563EB;
+      --accent-blue-hover: #1D4ED8;
+      --accent-blue-soft: #EFF6FF;
+      --accent-blue-border: #BFDBFE;
+
+      --accent-emerald: #059669;
+      --accent-emerald-soft: #ECFDF5;
+      --accent-emerald-border: #A7F3D0;
+
+      /* Цветная индикация для блока техники безопасности по типу лазера */
+      --safety-accent: #D97706;
+      --safety-bg: #FFFBEB;
+      --safety-border: #FDE68A;
+      --safety-badge-bg: #FEF3C7;
+
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --shadow-elevated: 0 4px 20px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    /* Цветовая тема блока безопасности в зависимости от выбранного станка */
+    html[data-machine="wattsan"] {
+      --safety-accent: #D97706;
+      --safety-bg: #FFFBEB;
+      --safety-border: #FDE68A;
+      --safety-badge-bg: #FEF3C7;
     }
 
     html[data-machine="co2"] {
-      --accent: #38c8e8;
-      --accent-rgb: 56, 200, 232;
-      --accent-contrast: #041418;
+      --safety-accent: #DC2626;
+      --safety-bg: #FEF2F2;
+      --safety-border: #FECACA;
+      --safety-badge-bg: #FEE2E2;
     }
 
     html[data-machine="tts"] {
-      --accent: #79d96b;
-      --accent-rgb: 121, 217, 107;
-      --accent-contrast: #0b1608;
+      --safety-accent: #4F46E5;
+      --safety-bg: #EEF2FF;
+      --safety-border: #C7D2FE;
+      --safety-badge-bg: #E0E7FF;
     }
 
-    * {
+    /* =========================================================
+       2. БАЗОВЫЕ СТИЛИ И ИНЖЕНЕРНАЯ СЕТКА ФОНА
+       ========================================================= */
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
     html {
       min-width: 320px;
       scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 80% -10%, rgba(var(--accent-rgb), 0.08), transparent 32rem),
-        var(--bg);
-      font-family: var(--sans);
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+      /* Деликатная чертёжная сетка на фоне */
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.25) 1px, transparent 1px);
+      background-size: 32px 32px;
+      font-family: var(--font-sans);
       font-size: 14px;
       line-height: 1.5;
-      transition: background 0.3s ease;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      opacity: 0.22;
-      background-image:
-        linear-gradient(rgba(130, 153, 165, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(130, 153, 165, 0.07) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: linear-gradient(to bottom, black, transparent 80%);
     }
 
     button, input, select {
@@ -91,53 +113,40 @@
       cursor: pointer;
     }
 
-    button {
-      color: inherit;
-    }
-
     [hidden] {
       display: none !important;
     }
 
-    ::selection {
-      color: var(--accent-contrast);
-      background: var(--accent);
-    }
-
     :focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
     }
 
     .mono {
-      font-family: var(--mono);
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
-    .muted {
-      color: var(--muted);
-    }
-
     /* =========================================================
-       ВЕРХНЯЯ ПАНЕЛЬ
+       3. ВЕРХНЯЯ ПАНЕЛЬ (HEADER)
        ========================================================= */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 50;
-      border-bottom: 1px solid rgba(38, 50, 58, 0.9);
-      background: rgba(8, 11, 14, 0.88);
-      backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
-      width: min(1480px, calc(100% - 40px));
-      min-height: 68px;
+      width: min(1400px, calc(100% - 40px));
+      min-height: 64px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
     }
 
     .brand {
@@ -148,267 +157,232 @@
     }
 
     .brand-mark {
-      width: 39px;
-      height: 39px;
+      width: 40px;
+      height: 40px;
       flex: 0 0 auto;
       display: grid;
       place-items: center;
-      color: var(--accent);
-      border: 1px solid rgba(var(--accent-rgb), 0.42);
+      color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      border: 1px solid var(--accent-blue-border);
       border-radius: 10px;
-      background: rgba(var(--accent-rgb), 0.08);
-      transition: color 0.25s ease, border-color 0.25s ease;
     }
 
     .brand-mark svg {
-      width: 25px;
-      height: 25px;
+      width: 22px;
+      height: 22px;
     }
 
     .brand-title {
-      font-size: 13px;
-      font-weight: 750;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand-subtitle {
-      margin-top: 1px;
-      color: var(--muted);
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
       font-size: 11px;
-      letter-spacing: 0.03em;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
       white-space: nowrap;
     }
 
-    .topbar-status {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .offline-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 9px;
-      color: var(--success);
-      border: 1px solid rgba(82, 214, 138, 0.24);
-      border-radius: 999px;
-      background: rgba(82, 214, 138, 0.06);
+    .pill-badge--emerald {
+      color: var(--accent-emerald);
+      background: var(--accent-emerald-soft);
+      border-color: var(--accent-emerald-border);
     }
 
     .status-dot {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: currentColor;
-      box-shadow: 0 0 10px currentColor;
     }
 
     /* =========================================================
-       ОБЩАЯ СТРУКТУРА
+       4. ОСНОВНАЯ ДВУХКОЛОНОЧНАЯ СЕТКА
        ========================================================= */
     .page {
-      width: min(1480px, calc(100% - 40px));
+      width: min(1400px, calc(100% - 40px));
       margin: 0 auto;
-      padding: 34px 0 26px;
+      padding: 28px 0 40px;
     }
 
-    .page-heading {
-      margin-bottom: 26px;
+    .page-header {
+      margin-bottom: 24px;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 24px;
+      gap: 20px;
     }
 
     .eyebrow {
-      margin-bottom: 8px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 9px;
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.15em;
+      gap: 8px;
+      margin-bottom: 6px;
+      color: var(--accent-blue);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
     }
 
-    .eyebrow::before {
-      content: "";
-      width: 22px;
-      height: 1px;
-      background: currentColor;
-    }
-
     h1 {
-      max-width: 900px;
       margin: 0;
-      font-size: clamp(25px, 3vw, 39px);
-      line-height: 1.14;
-      letter-spacing: -0.035em;
-      font-weight: 720;
+      font-size: clamp(22px, 2.4vw, 30px);
+      font-weight: 750;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
     }
 
-    .page-description {
-      max-width: 780px;
-      margin: 11px 0 0;
-      color: var(--text-soft);
+    .page-lead {
+      margin: 6px 0 0;
+      max-width: 760px;
+      color: var(--text-secondary);
       font-size: 14px;
-    }
-
-    .version-tag {
-      flex: 0 0 auto;
-      padding: 7px 11px;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      background: var(--bg-soft);
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
     }
 
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, 1.52fr) minmax(350px, 0.88fr);
-      gap: 20px;
+      grid-template-columns: minmax(0, 1.45fr) minmax(360px, 0.95fr);
+      gap: 22px;
       align-items: start;
     }
 
-    .controls,
+    .controls-column,
     .results-column {
       min-width: 0;
       display: grid;
-      gap: 20px;
+      gap: 18px;
     }
 
+    /* Правая колонка закреплена при прокрутке */
     .results-column {
       position: sticky;
-      top: 88px;
+      top: 84px;
     }
 
-    .panel {
-      min-width: 0;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: linear-gradient(145deg, rgba(20, 28, 34, 0.97), rgba(14, 20, 25, 0.97));
-      box-shadow: var(--shadow);
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
     }
 
-    .control-panel {
-      padding: 21px;
+    .card-body {
+      padding: 20px 22px;
     }
 
     .section-header {
-      margin-bottom: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    .section-title-wrap {
+    .section-title-group {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       min-width: 0;
     }
 
-    .step-number {
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
+    .step-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
     .section-title {
       margin: 0;
-      font-size: 14px;
-      line-height: 1.3;
-      font-weight: 680;
-      letter-spacing: 0.005em;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
-    .section-kicker {
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 9px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+    .section-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
       white-space: nowrap;
     }
 
     /* =========================================================
-       ВЫБОР ОБОРУДОВАНИЯ
+       5. ВЫБОР ОБОРУДОВАНИЯ (КАРТОЧКИ СТАНКОВ)
        ========================================================= */
     .machine-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 11px;
+      gap: 12px;
     }
 
     .machine-card {
-      --card-color: 243, 167, 18;
       position: relative;
-      min-width: 0;
-      min-height: 169px;
+      display: flex;
+      flex-direction: column;
       padding: 15px;
-      overflow: hidden;
       text-align: left;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: var(--panel-raised);
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-
-    .machine-card[data-machine="co2"] {
-      --card-color: 56, 200, 232;
-    }
-
-    .machine-card[data-machine="tts"] {
-      --card-color: 121, 217, 107;
-    }
-
-    .machine-card::after {
-      content: "";
-      position: absolute;
-      inset: auto -20% -55% 25%;
-      height: 120px;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(circle, rgba(var(--card-color), 0.15), transparent 68%);
-      transition: opacity 0.2s ease;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
     }
 
     .machine-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(var(--card-color), 0.5);
-      background: var(--panel-hover);
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
     }
 
     .machine-card.active {
-      border-color: rgba(var(--card-color), 0.8);
-      background: linear-gradient(150deg, rgba(var(--card-color), 0.11), var(--panel-raised) 60%);
-      box-shadow: inset 0 0 0 1px rgba(var(--card-color), 0.08);
-    }
-
-    .machine-card.active::after {
-      opacity: 1;
+      background: var(--bg-surface);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     .machine-card-top {
-      position: relative;
-      z-index: 1;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
@@ -418,65 +392,66 @@
       height: 34px;
       display: grid;
       place-items: center;
-      color: rgb(var(--card-color));
-      border: 1px solid rgba(var(--card-color), 0.25);
       border-radius: 8px;
-      background: rgba(var(--card-color), 0.06);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .machine-card.active .machine-icon {
+      color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue-border);
     }
 
     .machine-icon svg {
-      width: 21px;
-      height: 21px;
+      width: 19px;
+      height: 19px;
     }
 
-    .radio-indicator {
-      width: 15px;
-      height: 15px;
+    .radio-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
       display: grid;
       place-items: center;
-      flex: 0 0 auto;
-      border: 1px solid #41505a;
-      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--bg-surface);
     }
 
-    .machine-card.active .radio-indicator {
-      border-color: rgb(var(--card-color));
+    .machine-card.active .radio-dot {
+      border-color: var(--accent-blue);
     }
 
-    .machine-card.active .radio-indicator::after {
+    .machine-card.active .radio-dot::after {
       content: "";
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: rgb(var(--card-color));
-      box-shadow: 0 0 9px rgba(var(--card-color), 0.65);
+      background: var(--accent-blue);
     }
 
     .machine-name {
-      position: relative;
-      z-index: 1;
-      margin-top: 13px;
-      font-size: 13px;
+      margin-top: 12px;
+      font-size: 13.5px;
       font-weight: 700;
+      color: var(--text-primary);
       line-height: 1.3;
     }
 
-    .machine-tech {
-      position: relative;
-      z-index: 1;
-      min-height: 32px;
+    .machine-desc {
       margin-top: 4px;
-      color: var(--muted);
-      font-size: 11px;
+      font-size: 11.5px;
       line-height: 1.4;
+      color: var(--text-muted);
+      flex-grow: 1;
     }
 
-    .machine-specs {
-      position: relative;
-      z-index: 1;
-      margin-top: 11px;
+    .machine-chips {
+      margin-top: 12px;
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
       gap: 5px;
     }
@@ -484,23 +459,30 @@
     .spec-chip {
       display: inline-flex;
       align-items: center;
-      min-height: 21px;
-      padding: 2px 6px;
-      color: var(--text-soft);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      background: rgba(5, 8, 10, 0.25);
-      font-family: var(--mono);
-      font-size: 9px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
       white-space: nowrap;
     }
 
+    .machine-card.active .spec-chip--wave {
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue-border);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
     /* =========================================================
-       ПОЛЯ ВВОДА, МАТЕРИАЛ И РЕЖИМ
+       6. ПОЛЯ ВВОДА, МАТЕРИАЛ И РЕЖИМ
        ========================================================= */
     .config-grid {
       display: grid;
-      grid-template-columns: 1.25fr 0.7fr 1.2fr;
+      grid-template-columns: 1.25fr 0.75fr 1.2fr;
       gap: 12px;
     }
 
@@ -509,22 +491,21 @@
     }
 
     .field-label {
-      min-height: 20px;
-      margin-bottom: 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      color: var(--text-soft);
-      font-size: 11px;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 12px;
       font-weight: 600;
+      color: var(--text-secondary);
     }
 
-    .field-label .unit-label {
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 9px;
-      font-weight: 400;
+    .unit-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
     }
 
     .select-wrap,
@@ -535,337 +516,382 @@
     select,
     .input-wrap input {
       width: 100%;
-      height: 43px;
-      color: var(--text);
-      border: 1px solid var(--line);
+      height: 40px;
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      background-color: #0c1216;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     select {
-      padding: 0 35px 0 12px;
+      padding: 0 34px 0 12px;
       appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23788790' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      font-size: 13px;
+      font-weight: 500;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 11px center;
-      font-size: 12px;
+      background-position: right 10px center;
       text-overflow: ellipsis;
     }
 
     .input-wrap input {
       padding: 0 52px 0 12px;
-      font-family: var(--mono);
-      font-size: 13px;
-      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 500;
       appearance: textfield;
     }
 
     .input-wrap input::-webkit-inner-spin-button,
     .input-wrap input::-webkit-outer-spin-button {
-      margin: 0;
       appearance: none;
+      margin: 0;
     }
 
     select:hover,
     .input-wrap input:hover {
-      border-color: #3a4852;
+      border-color: #94A3B8;
     }
 
     select:focus,
     .input-wrap input:focus {
-      border-color: var(--accent);
       outline: none;
-      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.09);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
 
     .input-suffix {
       position: absolute;
+      right: 11px;
       top: 50%;
-      right: 12px;
       transform: translateY(-50%);
       pointer-events: none;
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
-    .context-note {
-      margin-top: 13px;
-      padding: 10px 12px;
+    .hint-box {
+      margin-top: 14px;
+      padding: 11px 13px;
       display: flex;
       align-items: flex-start;
-      gap: 9px;
-      color: var(--text-soft);
-      border-left: 2px solid rgba(var(--accent-rgb), 0.65);
-      border-radius: 0 7px 7px 0;
-      background: rgba(var(--accent-rgb), 0.045);
-      font-size: 11px;
+      gap: 10px;
+      background: var(--accent-blue-soft);
+      border: 1px solid var(--accent-blue-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.5;
     }
 
-    .context-note svg {
-      width: 15px;
-      height: 15px;
+    .hint-box svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
       margin-top: 1px;
-      flex: 0 0 auto;
-      color: var(--accent);
+      color: var(--accent-blue);
     }
 
     /* =========================================================
-       ИСТОЧНИК ДАННЫХ: РУЧНОЙ ВВОД / SVG
+       7. БЛОК МАКЕТА: РУЧНОЙ ВВОД / ЗАГРУЗКА SVG И DXF
        ========================================================= */
-    .source-tabs {
+    .tabs {
       display: inline-flex;
-      gap: 3px;
       padding: 3px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #0a0f13;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      gap: 3px;
     }
 
-    .source-tab {
-      min-height: 29px;
-      padding: 5px 11px;
-      color: var(--muted);
+    .tab-btn {
+      padding: 6px 12px;
       border: 0;
-      border-radius: 5px;
+      border-radius: 6px;
       background: transparent;
-      font-size: 10px;
-      font-weight: 650;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .source-tab.active {
-      color: var(--accent-contrast);
-      background: var(--accent);
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent-blue);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
     }
 
     .manual-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 13px;
+      gap: 14px;
     }
 
-    .manual-help {
+    .helper-row {
       margin-top: 12px;
       display: flex;
       align-items: center;
       gap: 8px;
-      color: var(--muted);
-      font-size: 11px;
+      color: var(--text-muted);
+      font-size: 12px;
     }
 
-    .manual-help svg {
-      width: 14px;
-      height: 14px;
-      flex: 0 0 auto;
+    .helper-row svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--text-muted);
     }
 
     .dropzone {
-      min-height: 176px;
-      padding: 24px;
+      min-height: 160px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 8px;
       text-align: center;
-      border: 1px dashed #3a4952;
-      border-radius: 11px;
-      background: rgba(8, 13, 16, 0.46);
+      background: var(--bg-subtle);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
       cursor: pointer;
-      transition: border-color 0.18s ease, background 0.18s ease;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
     }
 
     .dropzone:hover,
     .dropzone.dragover {
-      border-color: var(--accent);
-      background: rgba(var(--accent-rgb), 0.055);
+      border-color: var(--accent-blue);
+      background: var(--accent-blue-soft);
     }
 
     .dropzone.has-file {
-      min-height: 100px;
-      padding: 17px;
+      min-height: 88px;
+      padding: 14px 18px;
     }
 
     .upload-icon {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       display: grid;
       place-items: center;
-      color: var(--accent);
-      border: 1px solid rgba(var(--accent-rgb), 0.27);
       border-radius: 10px;
-      background: rgba(var(--accent-rgb), 0.07);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--accent-blue);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
     .upload-icon svg {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
     }
 
     .dropzone-title {
-      font-size: 12px;
-      font-weight: 650;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
     }
 
-    .dropzone-subtitle {
-      max-width: 430px;
-      color: var(--muted);
-      font-size: 10px;
+    .dropzone-title .link-accent {
+      color: var(--accent-blue);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
-    .browse-text {
-      color: var(--accent);
+    .dropzone-sub {
+      max-width: 460px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .sample-actions {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sample-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .sample-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--accent-blue);
+      border-color: var(--accent-blue-border);
+      background: var(--accent-blue-soft);
+    }
+
+    .btn-danger-ghost:hover {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
     }
 
     .file-error {
       margin-top: 10px;
-      padding: 9px 11px;
-      color: #ffb4ae;
-      border: 1px solid rgba(255, 123, 114, 0.25);
-      border-radius: 7px;
-      background: rgba(255, 123, 114, 0.06);
-      font-size: 11px;
+      padding: 10px 12px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 500;
     }
 
-    .svg-result {
+    .cad-result {
       margin-top: 14px;
     }
 
-    .svg-filebar {
-      margin-bottom: 10px;
+    .cad-filebar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      margin-bottom: 10px;
     }
 
     .file-identity {
-      min-width: 0;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .file-type-icon {
-      padding: 5px 6px;
-      color: var(--accent);
-      border: 1px solid rgba(var(--accent-rgb), 0.25);
-      border-radius: 5px;
-      font-family: var(--mono);
-      font-size: 9px;
+    .file-format-badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent-blue-soft);
+      border: 1px solid var(--accent-blue-border);
+      color: var(--accent-blue);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
       font-weight: 700;
+      flex-shrink: 0;
     }
 
     .file-name {
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--text-primary);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .file-meta {
+      font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 600;
+      color: var(--text-muted);
     }
 
-    .file-size {
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 9px;
-    }
-
-    .text-button {
-      flex: 0 0 auto;
-      padding: 5px 8px;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: transparent;
-      font-size: 10px;
-    }
-
-    .text-button:hover {
-      color: var(--danger);
-      border-color: rgba(255, 123, 114, 0.4);
-    }
-
-    .svg-preview {
+    /* Светлое CAD-окно предпросмотра макета */
+    .cad-preview-box {
       position: relative;
-      height: 260px;
+      height: 250px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
       overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      background-color: #e8ebee;
+      background-color: #FFFFFF;
       background-image:
-        linear-gradient(45deg, #d9dfe2 25%, transparent 25%),
-        linear-gradient(-45deg, #d9dfe2 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #d9dfe2 75%),
-        linear-gradient(-45deg, transparent 75%, #d9dfe2 75%);
+        linear-gradient(to right, #F1F5F9 1px, transparent 1px),
+        linear-gradient(to bottom, #F1F5F9 1px, transparent 1px);
       background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
     }
 
-    .svg-preview::after {
-      content: "SVG PREVIEW";
+    .cad-preview-tag {
       position: absolute;
-      right: 8px;
-      bottom: 7px;
-      padding: 2px 5px;
-      color: #53616a;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.72);
-      font-family: var(--mono);
-      font-size: 8px;
-      letter-spacing: 0.08em;
+      right: 10px;
+      bottom: 8px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
       pointer-events: none;
     }
 
-    .svg-preview img {
+    .cad-preview-box img {
       width: 100%;
       height: 100%;
-      padding: 10px;
+      padding: 14px;
       display: block;
       object-fit: contain;
     }
 
-    .svg-stats {
+    .cad-stats {
       margin-top: 10px;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
     }
 
-    .svg-stat {
+    .cad-stat {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
       min-width: 0;
-      padding: 9px 10px;
-      border: 1px solid var(--line-soft);
-      border-radius: 7px;
-      background: rgba(7, 11, 14, 0.34);
     }
 
-    .svg-stat-label {
-      color: var(--muted);
-      font-size: 9px;
+    .cad-stat-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
       white-space: nowrap;
-    }
-
-    .svg-stat-value {
-      margin-top: 3px;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-family: var(--mono);
-      font-size: 11px;
+    }
+
+    .cad-stat-value {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--text-primary);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* =========================================================
-       ЭКОНОМИКА
+       8. КОМПАКТНЫЙ РАСКРЫВАЮЩИЙСЯ БЛОК ЭКОНОМИКИ
        ========================================================= */
-    .economics-panel {
-      padding: 0;
+    .economics-details {
       overflow: hidden;
     }
 
-    .economics-panel summary {
-      min-height: 59px;
-      padding: 15px 20px;
+    .economics-details summary {
+      padding: 15px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -873,9 +899,14 @@
       list-style: none;
       cursor: pointer;
       user-select: none;
+      transition: background-color 0.15s ease;
     }
 
-    .economics-panel summary::-webkit-details-marker {
+    .economics-details summary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .economics-details summary::-webkit-details-marker {
       display: none;
     }
 
@@ -883,424 +914,387 @@
       display: flex;
       align-items: center;
       gap: 11px;
+      min-width: 0;
     }
 
-    .summary-icon {
-      width: 29px;
-      height: 29px;
+    .currency-badge {
+      width: 30px;
+      height: 30px;
       display: grid;
       place-items: center;
-      color: var(--accent);
-      border-radius: 7px;
-      background: rgba(var(--accent-rgb), 0.08);
-      font-family: var(--mono);
+      border-radius: 8px;
+      background: var(--accent-emerald-soft);
+      border: 1px solid var(--accent-emerald-border);
+      color: var(--accent-emerald);
+      font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
+      flex-shrink: 0;
     }
 
     .summary-title {
-      font-size: 13px;
-      font-weight: 650;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
-    .summary-subtitle {
-      color: var(--muted);
-      font-size: 10px;
+    .summary-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
     }
 
     .summary-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
-    .rates-preview {
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 9px;
+    .rates-pill {
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
     }
 
     .chevron {
       width: 16px;
       height: 16px;
-      color: var(--muted);
+      color: var(--text-muted);
       transition: transform 0.2s ease;
     }
 
-    .economics-panel[open] .chevron {
+    .economics-details[open] .chevron {
       transform: rotate(180deg);
     }
 
     .economics-body {
-      padding: 0 20px 19px;
-      border-top: 1px solid var(--line-soft);
+      padding: 16px 22px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
     }
 
     .economics-grid {
-      padding-top: 17px;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
 
     .economics-footer {
-      margin-top: 13px;
+      margin-top: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .economics-note {
-      color: var(--muted);
-      font-size: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
     }
 
     /* =========================================================
-       ПАНЕЛЬ РЕЗУЛЬТАТОВ
+       9. ПРАВАЯ ПАНЕЛЬ: РЕЗУЛЬТАТЫ РАСЧЁТА
        ========================================================= */
-    .results-panel {
-      position: relative;
+    .results-card {
+      box-shadow: var(--shadow-elevated);
       overflow: hidden;
     }
 
-    .results-panel::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      opacity: 0.85;
-    }
-
-    .results-header {
-      padding: 19px 20px 16px;
+    .results-head {
+      padding: 18px 22px 14px;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      border-bottom: 1px solid var(--line-soft);
+      border-bottom: 1px solid var(--border);
     }
 
-    .results-overline {
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 9px;
-      letter-spacing: 0.11em;
+    .results-kicker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
+      color: var(--text-muted);
     }
 
     .results-machine {
-      margin-top: 4px;
-      font-size: 14px;
-      font-weight: 700;
+      margin-top: 3px;
+      font-size: 15px;
+      font-weight: 750;
+      color: var(--text-primary);
     }
 
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 7px;
-      color: var(--success);
-      border: 1px solid rgba(82, 214, 138, 0.18);
-      border-radius: 999px;
-      font-family: var(--mono);
-      font-size: 8px;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
+    .setup-strip {
+      padding: 10px 22px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
       white-space: nowrap;
-    }
-
-    .live-badge::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .setup-line {
-      padding: 11px 20px;
       overflow: hidden;
-      color: var(--text-soft);
-      border-bottom: 1px solid var(--line-soft);
-      background: rgba(5, 9, 12, 0.2);
-      font-size: 10px;
       text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
-    .primary-results {
+    /* Главные цифры: время и итоговая себестоимость */
+    .kpi-grid {
       display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
-      border-bottom: 1px solid var(--line-soft);
+      grid-template-columns: 0.92fr 1.08fr;
+      border-bottom: 1px solid var(--border);
     }
 
-    .primary-result {
+    .kpi-box {
+      padding: 18px 22px;
       min-width: 0;
-      padding: 19px 20px;
     }
 
-    .primary-result + .primary-result {
-      border-left: 1px solid var(--line-soft);
+    .kpi-box + .kpi-box {
+      border-left: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(5, 150, 105, 0.03), transparent);
     }
 
-    .result-label {
-      color: var(--muted);
-      font-size: 9px;
-      font-weight: 600;
-      letter-spacing: 0.07em;
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 650;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
     }
 
-    .time-value {
+    .kpi-time {
       margin-top: 6px;
-      font-family: var(--mono);
-      font-size: clamp(28px, 3.1vw, 39px);
+      font-family: var(--font-mono);
+      font-size: clamp(26px, 2.8vw, 34px);
+      font-weight: 750;
       line-height: 1.1;
-      letter-spacing: -0.06em;
-      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      color: var(--accent-blue);
     }
 
-    .cost-value {
+    .kpi-cost {
       margin-top: 6px;
-      overflow: hidden;
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: clamp(23px, 2.4vw, 32px);
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.055em;
-      text-overflow: ellipsis;
+      font-family: var(--font-mono);
+      font-size: clamp(24px, 2.4vw, 31px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--accent-emerald);
       white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-      transition: color 0.25s ease;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .result-caption {
-      margin-top: 7px;
-      overflow: hidden;
-      color: var(--muted);
-      font-size: 9px;
-      text-overflow: ellipsis;
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .data-warning {
-      margin: 12px 18px 0;
-      padding: 8px 10px;
-      color: var(--warning);
-      border: 1px solid rgba(255, 189, 89, 0.2);
-      border-radius: 6px;
-      background: rgba(255, 189, 89, 0.05);
-      font-size: 10px;
+      margin: 14px 22px 0;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: #B45309;
+      font-size: 12px;
+      font-weight: 500;
     }
 
-    .parameters-section,
-    .cost-section,
-    .time-details {
-      padding: 17px 20px;
+    .results-section {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .parameters-section {
-      border-bottom: 1px solid var(--line-soft);
+    .results-section:last-child {
+      border-bottom: 0;
     }
 
-    .subsection-title {
-      margin-bottom: 11px;
+    .subhead {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      color: var(--text-soft);
-      font-size: 10px;
-      font-weight: 650;
-      letter-spacing: 0.04em;
+      gap: 10px;
+      margin-bottom: 11px;
+      font-size: 11px;
+      font-weight: 700;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
     }
 
-    .subsection-title span:last-child {
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 8px;
-      font-weight: 400;
-      letter-spacing: 0;
+    .subhead span:last-child {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
       text-transform: none;
+      letter-spacing: 0;
+      color: var(--text-muted);
     }
 
-    [hidden] {
-      display: none !important;
-    }
-
-    .parameter-grid {
+    .param-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 9px;
     }
 
-    .parameter-card {
+    .param-card {
       position: relative;
-      min-width: 0;
-      padding: 13px 14px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
       overflow: hidden;
-      border: 1px solid var(--line-soft);
-      border-radius: 9px;
-      background: rgba(7, 11, 14, 0.4);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      min-width: 0;
     }
 
-    .parameter-card:hover {
-      border-color: var(--accent);
-      background: rgba(16, 22, 28, 0.5);
-    }
-
-    .parameter-name {
-      color: var(--muted);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .parameter-value {
-      margin-top: 4px;
-      font-family: var(--mono);
-      font-size: 21px;
-      line-height: 1.2;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .parameter-value small {
-      color: var(--text-soft);
+    .param-name {
       font-size: 11px;
-      font-weight: 400;
-      margin-left: 3px;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
-    .power-track {
+    .param-val {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .param-val--text {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--accent-blue);
+    }
+
+    .param-val small {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .power-bar {
       position: absolute;
-      inset: auto 0 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent) 0%, transparent 100%);
-      opacity: 0.2;
-      transition: opacity 0.2s ease;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--border);
     }
 
-    .parameter-card:hover .power-track {
-      opacity: 0.5;
-    }
-      background: var(--line-soft);
-    }
-
-    .power-fill {
-      width: 0;
+    .power-bar-fill {
       height: 100%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.5);
-      transition: width 0.25s ease, background 0.25s ease;
+      width: 0;
+      background: var(--accent-blue);
+      transition: width 0.25s ease;
     }
 
-    .time-details {
-      border-bottom: 1px solid var(--line-soft);
-      background: rgba(5, 9, 12, 0.16);
-    }
-
-    .time-row,
-    .cost-row {
+    .breakdown-row {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .time-row + .time-row {
-      margin-top: 7px;
+    .breakdown-row + .breakdown-row {
+      margin-top: 9px;
     }
 
-    .time-row-label,
-    .cost-row-label {
+    .breakdown-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
       min-width: 0;
-      color: var(--muted);
-      font-size: 10px;
     }
 
-    .time-row-label span,
-    .cost-row-label span {
+    .breakdown-label span {
       display: block;
       margin-top: 1px;
-      color: #5f6e77;
-      font-family: var(--mono);
-      font-size: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
     }
 
-    .time-row-value,
-    .cost-row-value {
-      flex: 0 0 auto;
-      font-family: var(--mono);
-      font-size: 10px;
-      font-variant-numeric: tabular-nums;
+    .breakdown-val {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--text-primary);
     }
 
     .formula-box {
       margin-top: 12px;
-      padding: 9px 10px;
-      overflow-x: auto;
-      color: var(--text-soft);
-      border: 1px solid var(--line-soft);
+      padding: 8px 10px;
       border-radius: 6px;
-      background: #090e12;
-      font-family: var(--mono);
-      font-size: 9px;
-      line-height: 1.6;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      overflow-x: auto;
       white-space: nowrap;
-      scrollbar-width: thin;
     }
 
-    .cost-row + .cost-row {
-      margin-top: 11px;
-    }
-
-    .cost-total {
-      margin-top: 14px;
-      padding-top: 13px;
+    .cost-total-row {
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      border-top: 1px dashed #344149;
-      font-size: 12px;
-      font-weight: 700;
     }
 
-    .cost-total-value {
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 15px;
+    .cost-total-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .cost-total-val {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent-emerald);
     }
 
     .cost-disclaimer {
-      margin: 11px 0 0;
-      color: #64737c;
-      font-size: 9px;
-      line-height: 1.5;
+      margin: 10px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
     }
 
     /* =========================================================
-       ТЕХНИКА БЕЗОПАСНОСТИ
+       10. БЛОК ТЕХНИКИ БЕЗОПАСНОСТИ (С ЦВЕТНОЙ ИНДИКАЦИЕЙ)
        ========================================================= */
-    .safety-panel {
-      padding: 18px 19px;
-      border-color: rgba(255, 189, 89, 0.24);
-      background: linear-gradient(145deg, rgba(255, 189, 89, 0.065), rgba(20, 24, 26, 0.97) 55%);
-      box-shadow: none;
+    .safety-card {
+      padding: 18px 20px;
+      background: var(--safety-bg);
+      border: 1px solid var(--safety-border);
+      border-left: 4px solid var(--safety-accent);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
     }
 
-    .safety-header {
+    .safety-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .safety-title-wrap {
@@ -1310,14 +1304,15 @@
     }
 
     .safety-icon {
-      width: 29px;
-      height: 29px;
+      width: 30px;
+      height: 30px;
       display: grid;
       place-items: center;
-      color: var(--warning);
-      border: 1px solid rgba(255, 189, 89, 0.24);
-      border-radius: 7px;
-      background: rgba(255, 189, 89, 0.06);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--safety-border);
+      color: var(--safety-accent);
+      flex-shrink: 0;
     }
 
     .safety-icon svg {
@@ -1326,123 +1321,118 @@
     }
 
     .safety-title {
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 750;
+      color: var(--text-primary);
     }
 
-    .safety-wave {
-      color: var(--warning);
-      font-family: var(--mono);
-      font-size: 9px;
+    .safety-badge {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--safety-badge-bg);
+      border: 1px solid var(--safety-border);
+      color: var(--safety-accent);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
       white-space: nowrap;
     }
 
     .safety-lead {
-      margin: 12px 0;
-      color: var(--text-soft);
-      font-size: 10px;
-      line-height: 1.6;
+      margin: 10px 0 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-secondary);
     }
 
     .safety-list {
       display: grid;
-      gap: 9px;
+      gap: 8px;
     }
 
     .safety-item {
       display: grid;
-      grid-template-columns: 19px minmax(0, 1fr);
+      grid-template-columns: 22px minmax(0, 1fr);
       gap: 8px;
-      color: var(--text-soft);
-      font-size: 10px;
-      line-height: 1.55;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-secondary);
     }
 
-    .safety-item-icon {
-      color: var(--warning);
-      font-family: var(--mono);
+    .safety-num {
+      font-family: var(--font-mono);
       font-size: 11px;
+      font-weight: 700;
+      color: var(--safety-accent);
+      padding-top: 1px;
     }
 
     .safety-item strong {
-      color: var(--text);
-      font-weight: 650;
+      color: var(--text-primary);
+      font-weight: 700;
     }
 
     /* =========================================================
-       НИЖНЯЯ ПАМЯТКА И ПОДВАЛ
+       11. СПРАВКА ПО ФОРМУЛАМ И ПОДВАЛ
        ========================================================= */
-    .formula-reference {
-      margin-top: 20px;
-      padding: 18px 20px;
+    .reference-grid {
+      margin-top: 22px;
+      padding: 18px 22px;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
-      box-shadow: none;
     }
 
-    .reference-item {
-      min-width: 0;
-    }
-
-    .reference-title {
+    .ref-title {
       margin-bottom: 5px;
-      color: var(--text-soft);
-      font-size: 10px;
-      font-weight: 650;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
-    .reference-text {
-      color: var(--muted);
-      font-size: 9px;
-      line-height: 1.6;
+    .ref-text {
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--text-muted);
     }
 
-    .reference-text code {
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 9px;
+    .ref-text code {
+      display: inline-block;
+      margin-bottom: 3px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      font-family: var(--font-mono);
+      font-size: 11px;
     }
 
     .footer {
-      width: min(1480px, calc(100% - 40px));
+      width: min(1400px, calc(100% - 40px));
       margin: 0 auto;
       padding: 0 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      color: #53616a;
-      font-size: 9px;
-    }
-
-    .footer-code {
-      font-family: var(--mono);
-      letter-spacing: 0.05em;
+      gap: 16px;
+      font-size: 11.5px;
+      color: var(--text-muted);
     }
 
     /* =========================================================
-       АДАПТИВНОСТЬ
+       12. АДАПТИВНОСТЬ
        ========================================================= */
-    @media (max-width: 1120px) {
+    @media (max-width: 1100px) {
       .workspace {
-        grid-template-columns: minmax(0, 1fr) 350px;
+        grid-template-columns: minmax(0, 1fr) 360px;
       }
 
       .machine-grid {
         grid-template-columns: 1fr;
       }
 
-      .machine-card {
-        min-height: 0;
-      }
-
-      .machine-tech {
-        min-height: 0;
-      }
-
       .config-grid {
-        grid-template-columns: 1fr 0.6fr;
+        grid-template-columns: 1fr 0.7fr;
       }
 
       .config-grid .field:last-child {
@@ -1471,9 +1461,9 @@
         grid-column: auto;
       }
 
-      .formula-reference {
+      .reference-grid {
         grid-template-columns: 1fr;
-        gap: 13px;
+        gap: 14px;
       }
     }
 
@@ -1481,582 +1471,568 @@
       .topbar-inner,
       .page,
       .footer {
-        width: min(100% - 24px, 1480px);
+        width: min(100% - 24px, 1400px);
       }
 
-      .topbar-status .version-tag,
-      .brand-subtitle {
+      .brand-subtitle,
+      .pill-badge--neutral {
         display: none;
       }
 
-      .page {
-        padding-top: 24px;
-      }
-
-      .page-heading {
-        align-items: flex-start;
-      }
-
-      .page-heading > .version-tag {
-        display: none;
-      }
-
-      .control-panel {
+      .card-body {
         padding: 16px;
       }
 
-      .machine-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .machine-card {
-        min-height: 148px;
-      }
-
+      .machine-grid,
       .config-grid,
-      .economics-grid {
+      .economics-grid,
+      .manual-grid,
+      .kpi-grid {
         grid-template-columns: 1fr;
       }
 
-      .config-grid .field:last-child {
-        grid-column: auto;
+      .kpi-box + .kpi-box {
+        border-left: 0;
+        border-top: 1px solid var(--border);
       }
 
-      .section-kicker,
-      .rates-preview {
-        display: none;
-      }
-
-      .source-tabs {
-        width: 100%;
-      }
-
-      .source-tab {
-        flex: 1;
-      }
-
-      .svg-stats {
+      .cad-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .economics-footer {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-    }
-
-    @media (max-width: 430px) {
-      .brand-title {
-        max-width: 190px;
-        overflow: hidden;
-        font-size: 11px;
-        text-overflow: ellipsis;
-      }
-
-      .topbar-status {
-        gap: 6px;
-      }
-
-      .offline-badge {
-        padding: 5px 7px;
-        font-size: 8px;
-      }
-
-      .manual-grid,
-      .primary-results {
-        grid-template-columns: 1fr;
-      }
-
-      .primary-result + .primary-result {
-        border-top: 1px solid var(--line-soft);
-        border-left: 0;
-      }
-
       .section-header {
-        align-items: flex-start;
-        flex-direction: column;
+        flex-wrap: wrap;
       }
 
-      .results-header,
-      .parameters-section,
-      .time-details,
-      .cost-section {
-        padding-right: 16px;
-        padding-left: 16px;
-      }
-
-      .setup-line {
-        padding-right: 16px;
-        padding-left: 16px;
+      .rates-pill {
+        display: none;
       }
 
       .footer {
-        align-items: flex-start;
         flex-direction: column;
-        gap: 5px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        transition: none !important;
+        align-items: flex-start;
+        gap: 4px;
       }
     }
   </style>
 </head>
 <body>
+  <!-- Верхняя навигационная панель -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
-            <circle cx="12" cy="12" r="8" stroke-dasharray="3 3"></circle>
-            <path d="M12 1v5M12 18v5M1 12h5M18 12h5"></path>
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
             <path d="m17.5 6.5 2-2M4.5 19.5l2-2M17.5 17.5l2 2M4.5 4.5l2 2"></path>
           </svg>
         </div>
-        <div>
-          <div class="brand-title">Калькулятор лазерной обработки</div>
-          <div class="brand-subtitle">Инженерный расчёт · Лазерные технологии</div>
+        <div style="min-width:0">
+          <div class="brand-title">НДТП · Лаборатория лазерных технологий</div>
+          <div class="brand-subtitle">Национальный детский технопарк · Инженерный калькулятор режимов и себестоимости</div>
         </div>
       </div>
-      <div class="topbar-status">
-        <span class="version-tag">BUILD 1.0 / LOCAL</span>
-        <span class="offline-badge"><span class="status-dot"></span>Работает офлайн</span>
+      <div class="topbar-badges">
+        <span class="pill-badge pill-badge--neutral">BYN · Метрическая система</span>
       </div>
     </div>
   </header>
 
   <main class="page">
-    <div class="page-heading">
+    <div class="page-header">
       <div>
-        <div class="eyebrow">Инженерный расчёт · Laser CAM</div>
-        <h1>Калькулятор лазерной обработки</h1>
-        <p class="page-description">Подбор режима, машинного времени и себестоимости для маркировки, гравировки и сквозной резки.</p>
+        <div class="eyebrow">Лазерный технопарк · CAM-расчёт</div>
+        <h1>Инженерный калькулятор режимов лазерной обработки</h1>
+        <p class="page-lead">Подбор технологических режимов, расчёт времени по ручным данным или векторным файлам (.svg / .dxf) и оценка себестоимости заказа в BYN.</p>
       </div>
-      <div class="version-tag">BYN / МЕТРИЧЕСКАЯ СИСТЕМА</div>
     </div>
 
     <div class="workspace">
-      <div class="controls">
+      <!-- ЛЕВАЯ КОЛОНКА: Ввод параметров -->
+      <div class="controls-column">
+
         <!-- 01. Оборудование -->
-        <section class="panel control-panel" aria-labelledby="equipmentTitle">
-          <div class="section-header">
-            <div class="section-title-wrap">
-              <span class="step-number">01</span>
-              <h2 class="section-title" id="equipmentTitle">Оборудование</h2>
+        <section class="card" aria-labelledby="equipmentTitle">
+          <div class="card-body">
+            <div class="section-header">
+              <div class="section-title-group">
+                <span class="step-badge">01</span>
+                <h2 class="section-title" id="equipmentTitle">Выбор оборудования лаборатории НДТП</h2>
+              </div>
+              <span class="section-meta">3 установки</span>
             </div>
-            <span class="section-kicker">3 установки</span>
-          </div>
 
-          <div class="machine-grid" role="radiogroup" aria-label="Выбор лазерного станка">
-            <button class="machine-card active" type="button" data-machine="wattsan" role="radio" aria-checked="true">
-              <div class="machine-card-top">
-                <span class="machine-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M4 17 9 7h6l5 10M7 17h10M12 3v4M8 4l1.5 3M16 4l-1.5 3"></path>
-                    <path d="m9 12 3 2 3-2M12 14v4"></path>
-                  </svg>
-                </span>
-                <span class="radio-indicator" aria-hidden="true"></span>
-              </div>
-              <div class="machine-name">Wattsan</div>
-              <div class="machine-tech">Волоконный маркировщик, сканаторная система</div>
-              <div class="machine-specs">
-                <span class="spec-chip">1064 нм</span>
-                <span class="spec-chip">Импульсный</span>
-                <span class="spec-chip">500–2500 мм/с</span>
-              </div>
-            </button>
+            <div class="machine-grid" role="radiogroup" aria-label="Выбор лазерного станка">
+              <button class="machine-card active" type="button" data-machine="wattsan" role="radio" aria-checked="true">
+                <div class="machine-card-top">
+                  <span class="machine-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                      <path d="M5 18 9 7h6l4 11M7 18h10M12 3v4"></path>
+                      <path d="m9.5 12 2.5 2.5L14.5 12M12 14.5v3.5"></path>
+                    </svg>
+                  </span>
+                  <span class="radio-dot" aria-hidden="true"></span>
+                </div>
+                <div class="machine-name">Wattsan</div>
+                <div class="machine-desc">Волоконный маркировщик, импульсный, сканаторная система (металлы и пластики)</div>
+                <div class="machine-chips">
+                  <span class="spec-chip spec-chip--wave">1064 нм</span>
+                  <span class="spec-chip">500–2500 мм/с</span>
+                </div>
+              </button>
 
-            <button class="machine-card" type="button" data-machine="co2" role="radio" aria-checked="false">
-              <div class="machine-card-top">
-                <span class="machine-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <rect x="3" y="4" width="18" height="16" rx="1"></rect>
-                    <path d="M3 9h18M8 9v11M16 4v5M16 12v5M13 12h6M13 17h6"></path>
-                    <circle cx="16" cy="14.5" r="1"></circle>
-                  </svg>
-                </span>
-                <span class="radio-indicator" aria-hidden="true"></span>
-              </div>
-              <div class="machine-name">CO₂-лазерная резка</div>
-              <div class="machine-tech">Газовый портальный станок для неметаллов</div>
-              <div class="machine-specs">
-                <span class="spec-chip">10 600 нм</span>
-                <span class="spec-chip">CO₂</span>
-                <span class="spec-chip">10–300 мм/с</span>
-              </div>
-            </button>
+              <button class="machine-card" type="button" data-machine="co2" role="radio" aria-checked="false">
+                <div class="machine-card-top">
+                  <span class="machine-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                      <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                      <path d="M3 9h18M8 9v11M15 12v5M12.5 14.5h5"></path>
+                    </svg>
+                  </span>
+                  <span class="radio-dot" aria-hidden="true"></span>
+                </div>
+                <div class="machine-name">CO₂ лазерная резка</div>
+                <div class="machine-desc">Газовый портальный станок для обработки неметаллов</div>
+                <div class="machine-chips">
+                  <span class="spec-chip spec-chip--wave">10 600 нм</span>
+                  <span class="spec-chip">10–300 мм/с</span>
+                </div>
+              </button>
 
-            <button class="machine-card" type="button" data-machine="tts" role="radio" aria-checked="false">
-              <div class="machine-card-top">
-                <span class="machine-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M5 3h14v5H5zM7 8v5h10V8M9 18h6M12 13v5"></path>
-                    <path d="M8 5.5h2M17 18l2 3M7 18l-2 3M12 16l-2 2M12 16l2 2"></path>
-                  </svg>
-                </span>
-                <span class="radio-indicator" aria-hidden="true"></span>
-              </div>
-              <div class="machine-name">TwoTrees TTS-PRO TF</div>
-              <div class="machine-tech">Диодный гравёр с воздушным обдувом</div>
-              <div class="machine-specs">
-                <span class="spec-chip">450 нм</span>
-                <span class="spec-chip">Air Assist</span>
-                <span class="spec-chip">10–300 мм/с</span>
-              </div>
-            </button>
+              <button class="machine-card" type="button" data-machine="tts" role="radio" aria-checked="false">
+                <div class="machine-card-top">
+                  <span class="machine-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                      <path d="M5 4h14v4H5zM8 8v5h8V8M12 13v5M9 18h6"></path>
+                      <path d="M7 18l-2 2.5M17 18l2 2.5"></path>
+                    </svg>
+                  </span>
+                  <span class="radio-dot" aria-hidden="true"></span>
+                </div>
+                <div class="machine-name">TwoTrees TTS-PRO TF</div>
+                <div class="machine-desc">Диодный гравер с подачей воздуха (дерево, фанера и кожа)</div>
+                <div class="machine-chips">
+                  <span class="spec-chip spec-chip--wave">450 нм</span>
+                  <span class="spec-chip">10–300 мм/с</span>
+                </div>
+              </button>
+            </div>
           </div>
         </section>
 
-        <!-- 02. Материал и технологический режим -->
-        <section class="panel control-panel" aria-labelledby="materialTitle">
-          <div class="section-header">
-            <div class="section-title-wrap">
-              <span class="step-number">02</span>
-              <h2 class="section-title" id="materialTitle">Материал и операция</h2>
-            </div>
-            <span class="section-kicker" id="machineRange">Диапазон: 500–2500 мм/с</span>
-          </div>
-
-          <div class="config-grid">
-            <div class="field">
-              <label class="field-label" for="materialSelect">Материал</label>
-              <div class="select-wrap">
-                <select id="materialSelect"></select>
+        <!-- 02. Материал, толщина и режим -->
+        <section class="card" aria-labelledby="materialTitle">
+          <div class="card-body">
+            <div class="section-header">
+              <div class="section-title-group">
+                <span class="step-badge">02</span>
+                <h2 class="section-title" id="materialTitle">Материал, толщина и режим</h2>
               </div>
+              <span class="section-meta" id="machineRange">Диапазон: 500–2500 мм/с</span>
             </div>
-            <div class="field">
-              <label class="field-label" for="thicknessSelect">Толщина</label>
-              <div class="select-wrap">
-                <select id="thicknessSelect"></select>
-              </div>
-            </div>
-            <div class="field">
-              <label class="field-label" for="modeSelect">Режим обработки</label>
-              <div class="select-wrap">
-                <select id="modeSelect"></select>
-              </div>
-            </div>
-          </div>
 
-          <div class="context-note">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M12 11v5M12 8h.01"></path>
-            </svg>
-            <span id="materialHint"></span>
-          </div>
-        </section>
-
-        <!-- 03. Данные макета -->
-        <section class="panel control-panel" aria-labelledby="layoutTitle">
-          <div class="section-header">
-            <div class="section-title-wrap">
-              <span class="step-number">03</span>
-              <h2 class="section-title" id="layoutTitle">Данные макета</h2>
-            </div>
-            <div class="source-tabs" role="tablist" aria-label="Способ ввода данных макета">
-              <button class="source-tab active" id="manualTab" type="button" role="tab" aria-selected="true" aria-controls="manualPanel" data-source="manual">Ручной ввод</button>
-              <button class="source-tab" id="svgTab" type="button" role="tab" aria-selected="false" aria-controls="svgPanel" data-source="svg">Загрузка SVG</button>
-            </div>
-          </div>
-
-          <div id="manualPanel" role="tabpanel" aria-labelledby="manualTab">
-            <div class="manual-grid">
+            <div class="config-grid">
               <div class="field">
-                <label class="field-label" for="lengthInput">Общая длина траектории <span class="unit-label">L, мм</span></label>
-                <div class="input-wrap">
-                  <input id="lengthInput" type="number" min="0" max="10000000" step="1" value="1200" inputmode="decimal">
-                  <span class="input-suffix">мм</span>
+                <label class="field-label" for="materialSelect">Материал</label>
+                <div class="select-wrap">
+                  <select id="materialSelect"></select>
                 </div>
               </div>
               <div class="field">
-                <label class="field-label" for="contoursInput">Отдельные контуры <span class="unit-label">C, шт.</span></label>
-                <div class="input-wrap">
-                  <input id="contoursInput" type="number" min="0" max="100000" step="1" value="12" inputmode="numeric">
-                  <span class="input-suffix">шт.</span>
+                <label class="field-label" for="thicknessSelect">Толщина</label>
+                <div class="select-wrap">
+                  <select id="thicknessSelect"></select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="modeSelect">Режим обработки</label>
+                <div class="select-wrap">
+                  <select id="modeSelect"></select>
                 </div>
               </div>
             </div>
-            <div class="manual-help">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                <path d="M4 19 19 4M7 4h13v13"></path>
-                <path d="M4 8V4h4M16 20h4v-4"></path>
+
+            <div class="hint-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 11v5M12 8h.01"></path>
               </svg>
-              <span>Длина указывается суммарно по всем контурам, без умножения на число проходов — это калькулятор сделает автоматически.</span>
+              <span id="materialHint"></span>
             </div>
           </div>
+        </section>
 
-          <div id="svgPanel" role="tabpanel" aria-labelledby="svgTab" hidden>
-            <input id="svgFileInput" type="file" accept=".svg,image/svg+xml" hidden>
-            <label class="dropzone" id="dropzone" for="svgFileInput">
-              <span class="upload-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                  <path d="M12 16V4M7 9l5-5 5 5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"></path>
-                </svg>
-              </span>
-              <span class="dropzone-title">Перетащите SVG сюда или <span class="browse-text">выберите файл</span></span>
-              <span class="dropzone-subtitle">path, rect, circle, ellipse, line, polyline и polygon · расчёт выполняется локально в браузере</span>
-            </label>
-            <div class="file-error" id="fileError" role="alert" hidden></div>
+        <!-- 03. Данные макета (Ручной ввод / Загрузка SVG или DXF) -->
+        <section class="card" aria-labelledby="layoutTitle">
+          <div class="card-body">
+            <div class="section-header">
+              <div class="section-title-group">
+                <span class="step-badge">03</span>
+                <h2 class="section-title" id="layoutTitle">Расчёт по макету</h2>
+              </div>
+              <div class="tabs" role="tablist" aria-label="Способ задания геометрии">
+                <button class="tab-btn active" id="manualTab" type="button" role="tab" aria-selected="true" aria-controls="manualPanel" data-source="manual">Ручной ввод</button>
+                <button class="tab-btn" id="cadTab" type="button" role="tab" aria-selected="false" aria-controls="cadPanel" data-source="cad">Загрузка SVG / DXF</button>
+              </div>
+            </div>
 
-            <div class="svg-result" id="svgResult" hidden>
-              <div class="svg-filebar">
-                <div class="file-identity">
-                  <span class="file-type-icon">SVG</span>
-                  <div style="min-width:0">
-                    <div class="file-name" id="svgFileName"></div>
-                    <div class="file-size" id="svgFileSize"></div>
+            <!-- Вкладка 1: Ручной ввод -->
+            <div id="manualPanel" role="tabpanel" aria-labelledby="manualTab">
+              <div class="manual-grid">
+                <div class="field">
+                  <label class="field-label" for="lengthInput">
+                    <span>Общая длина траектории</span>
+                    <span class="unit-tag">L, мм</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input id="lengthInput" type="number" min="0" max="10000000" step="1" value="1200" inputmode="decimal">
+                    <span class="input-suffix">мм</span>
                   </div>
                 </div>
-                <button class="text-button" id="clearSvgButton" type="button">Удалить</button>
+                <div class="field">
+                  <label class="field-label" for="contoursInput">
+                    <span>Количество контуров (врезок)</span>
+                    <span class="unit-tag">C, шт.</span>
+                  </label>
+                  <div class="input-wrap">
+                    <input id="contoursInput" type="number" min="0" max="100000" step="1" value="12" inputmode="numeric">
+                    <span class="input-suffix">шт.</span>
+                  </div>
+                </div>
               </div>
-              <div class="svg-preview">
-                <img id="svgPreviewImage" alt="Превью загруженного SVG-макета">
+              <div class="helper-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M4 19 19 4M7 4h13v13M4 8V4h4M16 20h4v-4"></path>
+                </svg>
+                <span>Укажите суммарную длину одного прохода — при многопроходной обработке длина будет умножена на число проходов автоматически.</span>
               </div>
-              <div class="svg-stats">
-                <div class="svg-stat">
-                  <div class="svg-stat-label">Длина траектории</div>
-                  <div class="svg-stat-value" id="svgLengthStat">—</div>
+            </div>
+
+            <!-- Вкладка 2: Загрузка SVG / DXF -->
+            <div id="cadPanel" role="tabpanel" aria-labelledby="cadTab" hidden>
+              <input id="cadFileInput" type="file" accept=".svg,.dxf,image/svg+xml" hidden>
+              <label class="dropzone" id="dropzone" for="cadFileInput">
+                <span class="upload-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 15V4M7 9l5-5 5 5"></path>
+                    <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path>
+                  </svg>
+                </span>
+                <span class="dropzone-title">Перетащите файл .svg или .dxf сюда или <span class="link-accent">выберите с компьютера</span></span>
+                <span class="dropzone-sub">SVG (path, rect, circle, ellipse, line, polyline, polygon) · DXF ENTITIES (LINE, CIRCLE, ARC, LWPOLYLINE) · локальный парсинг без отправки на сервер</span>
+              </label>
+
+              <div class="sample-actions">
+                <span class="sample-label">Нет чертежа под рукой? Проверьте работу парсера на тестовом макете:</span>
+                <div class="sample-btns">
+                  <button class="btn-ghost" id="loadSampleSvgBtn" type="button">Тестовый SVG (табличка)</button>
+                  <button class="btn-ghost" id="loadSampleDxfBtn" type="button">Тестовый DXF (деталь)</button>
                 </div>
-                <div class="svg-stat">
-                  <div class="svg-stat-label">Контуры / врезки</div>
-                  <div class="svg-stat-value" id="svgContoursStat">—</div>
+              </div>
+
+              <div class="file-error" id="fileError" role="alert" hidden></div>
+
+              <div class="cad-result" id="cadResult" hidden>
+                <div class="cad-filebar">
+                  <div class="file-identity">
+                    <span class="file-format-badge" id="cadFormatBadge">SVG</span>
+                    <div style="min-width:0">
+                      <div class="file-name" id="cadFileName"></div>
+                      <div class="file-meta" id="cadFileMeta"></div>
+                    </div>
+                  </div>
+                  <button class="btn-ghost btn-danger-ghost" id="clearCadBtn" type="button">Очистить</button>
                 </div>
-                <div class="svg-stat">
-                  <div class="svg-stat-label">Размер макета</div>
-                  <div class="svg-stat-value" id="svgDimensionsStat">—</div>
+
+                <div class="cad-preview-box">
+                  <img id="cadPreviewImg" alt="Превью векторного макета">
+                  <span class="cad-preview-tag" id="cadPreviewTag">SVG PREVIEW</span>
                 </div>
-                <div class="svg-stat">
-                  <div class="svg-stat-label">Масштаб SVG</div>
-                  <div class="svg-stat-value" id="svgScaleStat">—</div>
+
+                <div class="cad-stats">
+                  <div class="cad-stat">
+                    <div class="cad-stat-label">Длина траектории</div>
+                    <div class="cad-stat-value" id="cadLengthStat">—</div>
+                  </div>
+                  <div class="cad-stat">
+                    <div class="cad-stat-label">Контуры / врезки</div>
+                    <div class="cad-stat-value" id="cadContoursStat">—</div>
+                  </div>
+                  <div class="cad-stat">
+                    <div class="cad-stat-label">Габариты макета</div>
+                    <div class="cad-stat-value" id="cadDimensionsStat">—</div>
+                  </div>
+                  <div class="cad-stat">
+                    <div class="cad-stat-label">Единицы / масштаб</div>
+                    <div class="cad-stat-value" id="cadScaleStat">—</div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 04. Экономические настройки -->
-        <details class="panel economics-panel" id="economicsPanel" open>
+        <!-- 04. Настройки экономики (компактный раскрывающийся блок) -->
+        <details class="card economics-details" id="economicsPanel">
           <summary>
             <span class="summary-left">
-              <span class="summary-icon">Br</span>
+              <span class="currency-badge">BYN</span>
               <span>
-                <span class="summary-title">Экономика</span>
-                <span class="summary-subtitle" style="display:block">Тарифы сохраняются отдельно для каждого станка</span>
+                <span class="summary-title" style="display:block">Настройки экономики</span>
+                <span class="summary-sub" style="display:block">Тарифы на работу станка, износ и подготовку макета</span>
               </span>
             </span>
             <span class="summary-right">
-              <span class="rates-preview" id="ratesPreview"></span>
-              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <span class="rates-pill" id="ratesPreview">1,80 / 0,28 / 12,00 BYN</span>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="m6 9 6 6 6-6"></path>
               </svg>
             </span>
           </summary>
+
           <div class="economics-body">
             <div class="economics-grid">
               <div class="field">
-                <label class="field-label" for="minuteRateInput">Машинное время <span class="unit-label">BYN/мин</span></label>
+                <label class="field-label" for="minuteRateInput">
+                  <span>Работа станка</span>
+                  <span class="unit-tag">BYN/мин</span>
+                </label>
                 <div class="input-wrap">
                   <input id="minuteRateInput" type="number" min="0" max="10000" step="0.05" value="1.80" inputmode="decimal">
                   <span class="input-suffix">Br/мин</span>
                 </div>
               </div>
+
               <div class="field">
-                <label class="field-label" for="wearRateInput">Износ и расходники <span class="unit-label">BYN/м</span></label>
+                <label class="field-label" for="wearRateInput">
+                  <span>Амортизация и расходники</span>
+                  <span class="unit-tag">BYN/м</span>
+                </label>
                 <div class="input-wrap">
                   <input id="wearRateInput" type="number" min="0" max="10000" step="0.01" value="0.28" inputmode="decimal">
                   <span class="input-suffix">Br/м</span>
                 </div>
               </div>
+
               <div class="field">
-                <label class="field-label" for="setupRateInput">Подготовка и фокусировка <span class="unit-label">BYN</span></label>
+                <label class="field-label" for="setupRateInput">
+                  <span>Подготовка и фокусировка</span>
+                  <span class="unit-tag">BYN</span>
+                </label>
                 <div class="input-wrap">
                   <input id="setupRateInput" type="number" min="0" max="100000" step="0.50" value="12.00" inputmode="decimal">
                   <span class="input-suffix">Br</span>
                 </div>
               </div>
             </div>
+
             <div class="economics-footer">
-              <span class="economics-note">Тарифы являются расчётными допущениями и редактируются под фактические расходы лаборатории.</span>
-              <button class="text-button" id="resetRatesButton" type="button">Сбросить тарифы станка</button>
+              <span class="economics-note">Тарифы задаются индивидуально для каждого станка.</span>
+              <button class="btn-ghost" id="resetRatesBtn" type="button">Сбросить тарифы станка</button>
             </div>
           </div>
         </details>
       </div>
 
-      <!-- Правая колонка: результаты пересчитываются при любом изменении -->
-      <aside class="results-column" aria-label="Результаты расчёта">
-        <section class="panel results-panel">
-          <div class="results-header">
-            <div>
-              <div class="results-overline">Результат расчёта</div>
-              <div class="results-machine" id="resultMachine">Wattsan</div>
-            </div>
-            <span class="live-badge">Live</span>
-          </div>
-          <div class="setup-line" id="setupLine"></div>
+      <!-- ПРАВАЯ КОЛОНКА: Результаты и техника безопасности -->
+      <aside class="results-column" aria-label="Результаты расчёта и техника безопасности">
 
-          <div class="primary-results">
-            <div class="primary-result">
-              <div class="result-label">Время работы</div>
-              <div class="time-value" id="timeValue" aria-live="polite">00:00</div>
-              <div class="result-caption" id="timeCaption">мин : сек</div>
+        <!-- Карточка расчёта -->
+        <section class="card results-card">
+          <div class="results-head">
+            <div>
+              <div class="results-kicker">Мгновенный расчёт</div>
+              <div class="results-machine" id="resultMachine">Волоконный маркировщик Wattsan</div>
             </div>
-            <div class="primary-result">
-              <div class="result-label">Себестоимость</div>
-              <div class="cost-value" id="costValue" aria-live="polite">0,00 BYN</div>
-              <div class="result-caption" id="sourceCaption">Ручной ввод</div>
+            <span class="pill-badge pill-badge--emerald"><span class="status-dot"></span>Live</span>
+          </div>
+
+          <div class="setup-strip" id="setupLine"></div>
+
+          <!-- Ключевые показатели: Время и Себестоимость -->
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Ориентировочное время</div>
+              <div class="kpi-time" id="timeValue" aria-live="polite">00:00</div>
+              <div class="kpi-sub" id="timeCaption">мин : сек</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Итоговая себестоимость</div>
+              <div class="kpi-cost" id="costValue" aria-live="polite">0,00 BYN</div>
+              <div class="kpi-sub" id="sourceCaption">Ручной ввод</div>
             </div>
           </div>
 
           <div class="data-warning" id="dataWarning" hidden></div>
 
-          <div class="parameters-section">
-            <div class="subsection-title">
-              <span>Рекомендованный режим</span>
-              <span>старт для теста</span>
+          <!-- Рекомендованные параметры станка -->
+          <div class="results-section">
+            <div class="subhead">
+              <span>Рекомендованные параметры</span>
+              <span>базовый режим для пробы</span>
             </div>
-            <div class="parameter-grid">
-              <div class="parameter-card">
-                <div class="parameter-name">Мощность</div>
-                <div class="parameter-value"><span id="powerValue">—</span> <small>%</small></div>
-                <div class="power-track"><div class="power-fill" id="powerFill"></div></div>
+            <div class="param-grid">
+              <div class="param-card">
+                <div class="param-name">Мощность</div>
+                <div class="param-val"><span id="powerValue">—</span> <small>%</small></div>
+                <div class="power-bar"><div class="power-bar-fill" id="powerFill"></div></div>
               </div>
-              <div class="parameter-card">
-                <div class="parameter-name">Скорость</div>
-                <div class="parameter-value"><span id="speedValue">—</span> <small>мм/с</small></div>
+
+              <div class="param-card">
+                <div class="param-name">Скорость</div>
+                <div class="param-val"><span id="speedValue">—</span> <small>мм/с</small></div>
               </div>
-              <div class="parameter-card" id="frequencyCard">
-                <div class="parameter-name">Частота импульсов</div>
-                <div class="parameter-value"><span id="frequencyValue">—</span> <small>кГц</small></div>
+
+              <!-- Для Wattsan: Частота импульсов (кГц); для CO2 и TTS-PRO TF: Обдув / Газ -->
+              <div class="param-card" id="frequencyCard">
+                <div class="param-name">Частота импульсов</div>
+                <div class="param-val"><span id="frequencyValue">—</span> <small>кГц</small></div>
               </div>
-              <div class="parameter-card">
-                <div class="parameter-name">Проходы</div>
-                <div class="parameter-value"><span id="passesValue">—</span> <small>шт.</small></div>
+
+              <div class="param-card" id="assistCard" hidden>
+                <div class="param-name" id="assistLabel">Обдув / Газ</div>
+                <div class="param-val param-val--text" id="assistValue">—</div>
+              </div>
+
+              <div class="param-card">
+                <div class="param-name">Количество проходов</div>
+                <div class="param-val"><span id="passesValue">—</span> <small>шт.</small></div>
               </div>
             </div>
           </div>
 
-          <div class="time-details">
-            <div class="subsection-title">
-              <span>Баланс времени</span>
+          <!-- Расшифровка времени -->
+          <div class="results-section">
+            <div class="subhead">
+              <span>Расчёт машинного времени</span>
               <span id="idleFactorLabel">K = 1,05</span>
             </div>
-            <div class="time-row">
-              <div class="time-row-label">Лазерная обработка<span id="cuttingMeta">L / V × проходы</span></div>
-              <div class="time-row-value" id="cuttingTime">—</div>
+            <div class="breakdown-row">
+              <div class="breakdown-label">Лазерная обработка<span id="cuttingMeta">L / V × проходы</span></div>
+              <div class="breakdown-val" id="cuttingTime">—</div>
             </div>
-            <div class="time-row">
-              <div class="time-row-label">Позиционирование<span id="positioningMeta">контуры × время врезки</span></div>
-              <div class="time-row-value" id="positioningTime">—</div>
+            <div class="breakdown-row">
+              <div class="breakdown-label">Врезки и позиционирование<span id="positioningMeta">контуры × время врезки</span></div>
+              <div class="breakdown-val" id="positioningTime">—</div>
             </div>
-            <div class="time-row">
-              <div class="time-row-label">Холостые перемещения<span>доля от суммы двух операций</span></div>
-              <div class="time-row-value" id="idleTime">—</div>
+            <div class="breakdown-row">
+              <div class="breakdown-label">Холостые перемещения<span id="idleMeta">надбавка по коэффициенту K</span></div>
+              <div class="breakdown-val" id="idleTime">—</div>
             </div>
             <div class="formula-box" id="timeFormula">T = (L / V × N + C × t) × K</div>
           </div>
 
-          <div class="cost-section">
-            <div class="subsection-title">
+          <!-- Расшифровка себестоимости -->
+          <div class="results-section">
+            <div class="subhead">
               <span>Расшифровка себестоимости</span>
               <span>BYN</span>
             </div>
-            <div class="cost-row">
-              <div class="cost-row-label">Работа станка<span id="machineCostMeta">время × тариф</span></div>
-              <div class="cost-row-value" id="machineCost">—</div>
+            <div class="breakdown-row">
+              <div class="breakdown-label">Работа станка<span id="machineCostMeta">время × тариф</span></div>
+              <div class="breakdown-val" id="machineCost">—</div>
             </div>
-            <div class="cost-row">
-              <div class="cost-row-label">Амортизация и расходники<span id="wearCostMeta">длина с учётом проходов × тариф</span></div>
-              <div class="cost-row-value" id="wearCost">—</div>
+            <div class="breakdown-row">
+              <div class="breakdown-label">Амортизация и расходники<span id="wearCostMeta">длина × проходы × тариф</span></div>
+              <div class="breakdown-val" id="wearCost">—</div>
             </div>
-            <div class="cost-row">
-              <div class="cost-row-label">Подготовка макета<span>фиксированная ставка за заказ</span></div>
-              <div class="cost-row-value" id="setupCost">—</div>
+            <div class="breakdown-row">
+              <div class="breakdown-label">Подготовка макета и фокусировка<span id="setupCostMeta">фиксированная ставка</span></div>
+              <div class="breakdown-val" id="setupCost">—</div>
             </div>
-            <div class="cost-total">
-              <span>Итого</span>
-              <span class="cost-total-value" id="totalCost">—</span>
+            <div class="cost-total-row">
+              <span class="cost-total-label">Итого к заказу</span>
+              <span class="cost-total-val" id="totalCost">—</span>
             </div>
-            <p class="cost-disclaimer">Рассчитывается себестоимость обработки. Стоимость материала, упаковки и последующая обработка в формулу не входят.</p>
+            <p class="cost-disclaimer">Рассчитывается технологическая себестоимость обработки. Заготовка, упаковка и постобработка учитываются отдельно.</p>
           </div>
         </section>
 
-        <section class="panel safety-panel" aria-labelledby="safetyTitle">
-          <div class="safety-header">
+        <!-- Блок техники безопасности с цветной индикацией -->
+        <section class="safety-card" aria-labelledby="safetyTitle">
+          <div class="safety-head">
             <div class="safety-title-wrap">
               <span class="safety-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 3 2.5 20h19L12 3Z"></path>
                   <path d="M12 9v5M12 17h.01"></path>
                 </svg>
               </span>
               <span class="safety-title" id="safetyTitle">Техника безопасности</span>
             </div>
-            <span class="safety-wave" id="safetyWave">1064 нм · класс 4</span>
+            <span class="safety-badge" id="safetyWave">1064 нм · Класс 4</span>
           </div>
+
           <p class="safety-lead" id="safetyLead"></p>
+
           <div class="safety-list">
             <div class="safety-item">
-              <span class="safety-item-icon">01</span>
-              <span><strong>Защита глаз.</strong> <span id="gogglesText"></span></span>
+              <span class="safety-num">01</span>
+              <span><strong>Защитные очки:</strong> <span id="gogglesText"></span></span>
             </div>
             <div class="safety-item">
-              <span class="safety-item-icon">02</span>
-              <span><strong>Вытяжка.</strong> <span id="ventText"></span></span>
+              <span class="safety-num">02</span>
+              <span><strong>Вытяжка и фильтрация:</strong> <span id="ventText"></span></span>
             </div>
             <div class="safety-item">
-              <span class="safety-item-icon">03</span>
-              <span><strong>Рабочая зона.</strong> <span id="extraSafetyText"></span></span>
+              <span class="safety-num">03</span>
+              <span><strong>Контроль зоны обработки:</strong> <span id="extraSafetyText"></span></span>
             </div>
           </div>
         </section>
       </aside>
     </div>
 
-    <section class="panel formula-reference" aria-label="Пояснение расчётных формул">
-      <div class="reference-item">
-        <div class="reference-title">01 · Машинное время</div>
-        <div class="reference-text"><code>T = (L / V × N + C × t) × K</code><br>L — длина в мм, V — скорость в мм/с, N — проходы, C — контуры, t — позиционирование на контур, K — коэффициент холостых перемещений.</div>
+    <!-- Справочная панель формул -->
+    <section class="card reference-grid" aria-label="Справочник формул расчёта">
+      <div>
+        <div class="ref-title">01 · Формула машинного времени</div>
+        <div class="ref-text">
+          <code>T = (L / V × N + C × t) × K</code><br>
+          где <b>L</b> — длина траектории (мм), <b>V</b> — скорость (мм/с), <b>N</b> — число проходов, <b>C</b> — количество контуров, <b>t</b> — время врезки/позиционирования (с), <b>K</b> — коэффициент холостых перемещений (1,05 для сканатора Wattsan; 1,15 для портальных CO₂ и TTS-PRO TF).
+        </div>
       </div>
-      <div class="reference-item">
-        <div class="reference-title">02 · Себестоимость</div>
-        <div class="reference-text"><code>S = T / 60 × R + L × N / 1000 × A + P</code><br>R — тариф за минуту, A — амортизация за метр, P — подготовка макета. Амортизация учитывает фактическую длину обработки с повтором проходов.</div>
+      <div>
+        <div class="ref-title">02 · Формула себестоимости (BYN)</div>
+        <div class="ref-text">
+          <code>S = (T / 60) × R + (L × N / 1000) × A + P</code><br>
+          где <b>R</b> — стоимость минуты работы станка (BYN/мин), <b>A</b> — амортизация излучателя/трубки и расходников (BYN/м), <b>P</b> — базовая ставка за подготовку макета и фокусировку (BYN).
+        </div>
       </div>
-      <div class="reference-item">
-        <div class="reference-title">03 · Статус параметров</div>
-        <div class="reference-text">Режимы являются безопасной отправной точкой, а не заменой технологической пробы. Перед серией проверьте результат на образце: влажность, покрытие, плотность и фокусное расстояние меняют режим.</div>
+      <div>
+        <div class="ref-title">03 · Работа с макетами SVG и DXF</div>
+        <div class="ref-text">
+          SVG анализируется через <code>DOMParser</code> и <code>getTotalLength()</code> с учётом <code>viewBox</code> и матриц трансформации. Текстовый DXF разбирает секцию <code>ENTITIES</code> (<code>LINE</code>, <code>CIRCLE</code>, <code>ARC</code>, <code>LWPOLYLINE</code>) и строит чертёж для визуальной проверки.
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <span>Калькулятор лазерной обработки · Инженерный расчёт</span>
-    <span class="footer-code">OFFLINE / NO DEPENDENCIES / SVG GEOMETRY ENGINE</span>
+    <span>Лаборатория лазерных технологий · Национальный детский технопарк (НДТП)</span>
+    <span class="mono">STAND-ALONE HTML5 · ZERO DEPENDENCIES</span>
   </footer>
 
   <script>
     "use strict";
 
     /* =========================================================
-       1. ТЕХНОЛОГИЧЕСКАЯ БАЗА ДАННЫХ
+       1. ТЕХНОЛОГИЧЕСКАЯ БАЗА ОБОРУДОВАНИЯ ЛАБОРАТОРИИ НДТП
        ---------------------------------------------------------
-       Все скорости указаны в мм/с, мощность — в процентах от
-       доступной мощности установки, частота — в кГц.
-       Значения являются стартовыми режимами для тестового образца.
+       P(power, speed, passes, frequency, assist):
+         power     — мощность излучения, %
+         speed     — скорость обработки, мм/с
+         passes    — количество проходов, шт.
+         frequency — частота импульсов, кГц (только для Wattsan)
+         assist    — режим обдува / газа (для CO2 и TTS-PRO TF)
        ========================================================= */
-
-    // Короткий конструктор режима: мощность, скорость, проходы, частота.
-    const P = (power, speed, passes, frequency = null) => ({
+    const P = (power, speed, passes, frequency = null, assist = null) => ({
       power,
       speed,
       passes,
-      frequency
+      frequency,
+      assist
     });
 
     const MACHINES = {
@@ -2066,114 +2042,66 @@
         fullName: "Волоконный маркировщик Wattsan",
         wavelength: "1064 нм",
         speedRange: "500–2500 мм/с",
-        idleFactor: 1.05,
-        positioningSeconds: 0.25,
+        idleFactor: 1.05,          // Сканаторная система: минимальные холостые переходы (+5%)
+        positioningSeconds: 0.25,  // Время позиционирования зеркал на контур, с
         economics: { minute: 1.80, wear: 0.28, setup: 12.00 },
         modes: [
-          { id: "relief", name: "Гравировка (рельефная)" },
-          { id: "surface", name: "Цветная / поверхностная маркировка" }
+          { id: "deep", name: "Глубокая гравировка" },
+          { id: "surface", name: "Поверхностная маркировка" }
         ],
         materials: {
           stainless: {
             name: "Нержавеющая сталь",
             thicknesses: [
-              {
-                label: "0,5 мм",
-                presets: {
-                  relief: P(78, 650, 3, 30),
-                  surface: P(32, 1500, 1, 45)
-                }
-              },
-              {
-                label: "1 мм",
-                presets: {
-                  relief: P(88, 550, 4, 28),
-                  surface: P(38, 1350, 1, 42)
-                }
-              }
+              { label: "0.5 мм", presets: { deep: P(80, 650, 3, 30), surface: P(32, 1500, 1, 45) } },
+              { label: "1 мм",   presets: { deep: P(88, 550, 4, 28), surface: P(38, 1350, 1, 42) } }
             ]
           },
           anodized: {
             name: "Анодированный алюминий",
             thicknesses: [
-              {
-                label: "1 мм",
-                presets: {
-                  relief: P(62, 900, 2, 30),
-                  surface: P(25, 1800, 1, 45)
-                }
-              },
-              {
-                label: "2 мм",
-                presets: {
-                  relief: P(72, 800, 3, 30),
-                  surface: P(28, 1700, 1, 45)
-                }
-              }
+              { label: "1 мм", presets: { deep: P(64, 900, 2, 30), surface: P(25, 1800, 1, 45) } },
+              { label: "2 мм", presets: { deep: P(72, 800, 3, 30), surface: P(28, 1700, 1, 45) } }
             ]
           },
           brass: {
             name: "Латунь",
             thicknesses: [
-              {
-                label: "0,5 мм",
-                presets: {
-                  relief: P(88, 520, 4, 25),
-                  surface: P(42, 1200, 2, 35)
-                }
-              },
-              {
-                label: "1 мм",
-                presets: {
-                  relief: P(95, 500, 5, 25),
-                  surface: P(48, 1100, 2, 32)
-                }
-              }
+              { label: "0.5 мм", presets: { deep: P(88, 520, 4, 25), surface: P(42, 1200, 2, 35) } },
+              { label: "1 мм",   presets: { deep: P(95, 500, 5, 25), surface: P(48, 1100, 2, 32) } }
             ]
           },
           titanium: {
             name: "Титан",
             thicknesses: [
-              {
-                label: "0,5 мм",
-                presets: {
-                  relief: P(76, 650, 3, 30),
-                  surface: P(35, 1300, 1, 50)
-                }
-              }
+              { label: "0.5 мм", presets: { deep: P(76, 650, 3, 30), surface: P(35, 1300, 1, 50) } }
             ]
           },
           abs: {
             name: "АБС-пластик",
             thicknesses: [
-              {
-                label: "2 мм",
-                presets: {
-                  relief: P(24, 1200, 2, 25),
-                  surface: P(14, 2100, 1, 35)
-                }
-              }
+              { label: "2 мм", presets: { deep: P(24, 1200, 2, 25), surface: P(14, 2100, 1, 35) } }
             ]
           }
         },
-        hint: "Сканатор Wattsan: рельефная гравировка использует несколько проходов, а цветная маркировка — высокую скорость и меньшую мощность. Перед серией проверьте фокус и частоту на образце.",
+        hint: "Сканатор Wattsan (1064 нм): глубокая гравировка выполняется в несколько проходов на пониженной частоте, поверхностная маркировка — на высокой скорости (1100–2100 мм/с). Перед запуском серии выполните тестовую сетку по фокусу.",
         safety: {
-          wave: "1064 нм · класс 4",
-          lead: "Невидимое ближней инфракрасной области излучение 1064 нм особенно опасно для сетчатки: зрачок не закрывается защитным рефлексом. Открытая рабочая зона относится к зоне лазерной опасности класса 4.",
-          goggles: "Очки с маркировкой защиты именно на 1064 нм, обычно OD 5+; проверяйте оптическую плотность и состояние стёкол. Очки не заменяют закрытый корпус и блокировку крышки.",
-          vent: "Используйте локальную вытяжку с фильтром. При обработке АБС-пластика удаляйте аэрозоль непосредственно из зоны маркировки и не оставляйте процесс без присмотра.",
-          extra: "Исключите отражения от оснастки, не направляйте луч в открытое пространство, держите рядом средство пожаротушения. Неизвестные пластики не обрабатывать."
+          wave: "1064 нм · Класс 4",
+          lead: "Излучение ближнего ИК-диапазона (1064 нм) абсолютно невидимо для глаза, но свободно проходит через роговицу и фокусируется на сетчатке без срабатывания защитного рефлекса.",
+          goggles: "Сертифицированные очки с защитой от длины волны 1064 нм (OD 5+ / OD 6+). Запрещено использовать очки от CO₂ или синего диодного лазера!",
+          vent: "Обязательна локальная вытяжка с угольным/HEPA фильтром непосредственно в зоне сканирования (особенно при маркировке АБС-пластика и оксидных плёнок металлов).",
+          extra: "Исключите попадание зеркально отражённого луча от полированной стали или латуни. Закрывайте защитный экран перед стартом маркировки."
         }
       },
 
       co2: {
         id: "co2",
-        name: "CO₂-лазерная резка",
-        fullName: "Станок CO₂-лазерной резки",
+        name: "CO₂ лазерная резка",
+        fullName: "Станок CO₂ лазерной резки",
         wavelength: "10 600 нм",
         speedRange: "10–300 мм/с",
-        idleFactor: 1.15,
-        positioningSeconds: 1.0,
+        idleFactor: 1.15,          // Портальная кинематика: разгон/торможение и переезды (+15%)
+        positioningSeconds: 1.0,   // Врезка и старт контура, с
         economics: { minute: 1.15, wear: 0.20, setup: 10.00 },
         modes: [
           { id: "cut", name: "Сквозная резка" },
@@ -2183,51 +2111,51 @@
           plywood: {
             name: "Фанера",
             thicknesses: [
-              { label: "3 мм", presets: { cut: P(55, 25, 1), engrave: P(18, 250, 1) } },
-              { label: "4 мм", presets: { cut: P(65, 20, 1), engrave: P(20, 240, 1) } },
-              { label: "6 мм", presets: { cut: P(78, 12, 2), engrave: P(22, 220, 1) } },
-              { label: "8 мм", presets: { cut: P(88, 10, 2), engrave: P(25, 200, 1) } }
+              { label: "3 мм", presets: { cut: P(55, 25, 1, null, "Сжатый воздух 1.5 атм"), engrave: P(18, 250, 1, null, "Слабый обдув 0.4 атм") } },
+              { label: "4 мм", presets: { cut: P(65, 20, 1, null, "Сжатый воздух 1.8 атм"), engrave: P(20, 240, 1, null, "Слабый обдув 0.4 атм") } },
+              { label: "6 мм", presets: { cut: P(78, 12, 2, null, "Сжатый воздух 2.0 атм"), engrave: P(22, 220, 1, null, "Слабый обдув 0.4 атм") } },
+              { label: "8 мм", presets: { cut: P(88, 10, 2, null, "Сжатый воздух 2.2 атм"), engrave: P(25, 200, 1, null, "Слабый обдув 0.4 атм") } }
             ]
           },
           acrylic: {
             name: "Акрил / Оргстекло",
             thicknesses: [
-              { label: "2 мм", presets: { cut: P(48, 30, 1), engrave: P(14, 280, 1) } },
-              { label: "4 мм", presets: { cut: P(64, 18, 1), engrave: P(16, 260, 1) } },
-              { label: "6 мм", presets: { cut: P(82, 10, 2), engrave: P(18, 240, 1) } }
+              { label: "2 мм", presets: { cut: P(48, 30, 1, null, "Слабый обдув (глянец)"), engrave: P(14, 280, 1, null, "Миним. обдув 0.2 атм") } },
+              { label: "4 мм", presets: { cut: P(64, 18, 1, null, "Слабый обдув (глянец)"), engrave: P(16, 260, 1, null, "Миним. обдув 0.2 атм") } },
+              { label: "6 мм", presets: { cut: P(82, 10, 2, null, "Умеренный обдув 0.8 атм"), engrave: P(18, 240, 1, null, "Миним. обдув 0.2 атм") } }
             ]
           },
           leather: {
             name: "Кожа",
             thicknesses: [
-              { label: "2 мм", presets: { cut: P(28, 45, 1), engrave: P(10, 250, 1) } }
+              { label: "2 мм", presets: { cut: P(30, 45, 1, null, "Воздух 1.0 атм"), engrave: P(12, 250, 1, null, "Слабый обдув 0.3 атм") } }
             ]
           },
           cardboard: {
-            name: "Картон / Бумага",
+            name: "Картон",
             thicknesses: [
-              { label: "1 мм", presets: { cut: P(14, 80, 1), engrave: P(7, 300, 1) } }
+              { label: "1 мм", presets: { cut: P(16, 80, 1, null, "Воздух 1.2 атм"), engrave: P(8, 300, 1, null, "Слабый обдув 0.3 атм") } }
             ]
           }
         },
-        hint: "Портальный CO₂-станок: для толстой фанеры и акрила предусмотрено два прохода. Проверьте перпендикулярность луча, фокусировку, прижим материала и отсутствие зазоров под листом.",
+        hint: "Газовый CO₂-станок (10 600 нм): для фанеры 6–8 мм и акрила 6 мм задано два прохода. Следите за чистотой линзы и давлением обдува, чтобы избежать нагара и воспламенения.",
         safety: {
-          wave: "10 600 нм · класс 4",
-          lead: "Излучение CO₂-лазера 10 600 нм невидимо и вызывает ожоги кожи, повреждение роговицы и возгорание материалов. Главные риски рабочей зоны — открытый луч, отражения и огонь.",
-          goggles: "Нужны очки, сертифицированные для длины волны 10,6 мкм (обычно OD 5+). Обычные и солнцезащитные очки защитой не являются; при закрытой блокируемой крышке ориентируйтесь на инструкцию установки.",
-          vent: "Обязательна вытяжка с отводом продуктов горения наружу или через подходящий фильтр. Для акрила обеспечьте удаление паров непосредственно от линии реза.",
-          extra: "Запрещены ПВХ, винил и неизвестные хлорсодержащие материалы: выделяется коррозионный и токсичный хлороводород. Не оставляйте резку без присмотра и держите CO₂-огнетушитель рядом."
+          wave: "10 600 нм · Класс 4",
+          lead: "Невидимое дальнее ИК-излучение (10 600 нм) мгновенно поглощается водой в тканях — вызывает глубокий термический ожог роговицы и кожи, а также высокий риск возгорания неметаллов.",
+          goggles: "Защитные очки для CO₂-лазера 10 600 нм (поликарбонатные, OD 5+). Крышка станка с концевым выключателем должна быть полностью закрыта во время резки.",
+          vent: "Принудительная промышленная вытяжка обязательна! Пары акрила и продукты горения фанеры/кожи токсичны и взрывоопасны при накоплении.",
+          extra: "Категорически запрещено резать ПВХ (винил) — выделяется хлороводород! Не оставляйте станок без присмотра, держите углекислотный (CO₂) огнетушитель под рукой."
         }
       },
 
       tts: {
         id: "tts",
         name: "TwoTrees TTS-PRO TF",
-        fullName: "Диодный гравёр TwoTrees TTS-PRO TF",
+        fullName: "Диодный гравер TwoTrees TTS-PRO TF",
         wavelength: "450 нм",
         speedRange: "10–300 мм/с",
-        idleFactor: 1.15,
-        positioningSeconds: 0.8,
+        idleFactor: 1.15,          // Портальный гравер с шаговыми двигателями (+15%)
+        positioningSeconds: 0.8,   // Время перехода на новый контур, с
         economics: { minute: 0.65, wear: 0.12, setup: 8.00 },
         modes: [
           { id: "cut", name: "Сквозная резка" },
@@ -2237,174 +2165,140 @@
           plywood: {
             name: "Фанера",
             thicknesses: [
-              { label: "3 мм", presets: { cut: P(100, 10, 2), engrave: P(35, 180, 1) } },
-              { label: "4 мм", presets: { cut: P(100, 10, 3), engrave: P(38, 160, 1) } }
+              { label: "3 мм", presets: { cut: P(100, 10, 2, null, "Air Assist ВКЛ (100%)"), engrave: P(35, 180, 1, null, "Air Assist 30%") } },
+              { label: "4 мм", presets: { cut: P(100, 10, 3, null, "Air Assist ВКЛ (100%)"), engrave: P(38, 160, 1, null, "Air Assist 30%") } }
             ]
           },
           wood: {
             name: "Дерево / МДФ",
             thicknesses: [
-              { label: "3 мм", presets: { cut: P(100, 10, 2), engrave: P(38, 160, 1) } }
+              { label: "3 мм", presets: { cut: P(100, 10, 2, null, "Air Assist ВКЛ (100%)"), engrave: P(38, 160, 1, null, "Air Assist 30%") } }
             ]
           },
           leather: {
             name: "Кожа",
             thicknesses: [
-              { label: "1,5 мм", presets: { cut: P(60, 25, 1), engrave: P(22, 200, 1) } }
+              { label: "1.5 мм", presets: { cut: P(60, 25, 1, null, "Air Assist 70%"), engrave: P(22, 200, 1, null, "Air Assist 20%") } }
             ]
           },
           anodized: {
             name: "Анодированный алюминий",
             thicknesses: [
-              { label: "Поверхность", presets: { engrave: P(100, 120, 1) } }
+              { label: "Только гравировка", presets: { engrave: P(100, 120, 1, null, "Air Assist 50%") } }
             ]
           }
         },
-        hint: "Диодный модуль 450 нм с Air Assist: анодированный алюминий доступен только для поверхностной гравировки. Для резки дерева включите обдув, закрепите лист и контролируйте процесс из-за риска тления.",
+        hint: "Полупроводниковый гравер TwoTrees TTS-PRO TF (450 нм): оснащён подачей воздуха Air Assist. Анодированный алюминий поддерживается только в режиме контурной гравировки; прозрачный акрил диодный лазер не режет.",
         safety: {
-          wave: "450 нм · класс 4",
-          lead: "Синий видимый луч 450 нм имеет высокую фотохимическую опасность для сетчатки. Даже краткое наблюдение прямого или зеркально отражённого луча опасно; открытый портальный гравёр требует защитного ограждения зоны.",
-          goggles: "Используйте очки именно для 445–450 нм, предпочтительно OD 5+ по инструкции установки. Не полагайтесь на цвет фильтра из комплекта без подтверждённой оптической плотности.",
-          vent: "Воздушный обдув Air Assist не заменяет вытяжку: удаляйте дым от дерева, кожи и покрытий локальным отсосом. Обеспечьте приток воздуха и фильтрацию.",
-          extra: "Не оставляйте резку без присмотра: фанера и кожа могут тлеть после прохода. Закрепите материал, уберите горючие предметы и держите средство пожаротушения рядом."
+          wave: "450 нм · Класс 4",
+          lead: "Яркий синий луч 450 нм несёт высокую фотохимическую опасность для сетчатки даже от диффузно рассеянного пятна, а открытая рама гравера не экранирует излучение.",
+          goggles: "Специализированные защитные очки для синего диапазона 400–450 нм с маркировкой OD 5+ / OD 6+ (оранжевые/красные сертифицированные фильтры).",
+          vent: "Насос Air Assist сдувает дым из реза, но не удаляет его из помещения — используйте вытяжной колпак или гофру вытяжки над рабочим полем.",
+          extra: "Используйте сотовый стол с металлической подложкой, фиксируйте заготовки от коробления и контролируйте процесс резки во избежание тления фанеры и МДФ."
         }
       }
     };
 
-    // Перевод единиц SVG: 1 пользовательская единица без физического размера = 1 CSS px.
-    const PX_TO_MM = 25.4 / 96;
+    const PX_TO_MM = 25.4 / 96; // 1 CSS px = 0.264583 мм при 96 DPI
     const GEOMETRY_SELECTOR = "path, rect, circle, ellipse, line, polyline, polygon";
     const SVG_NS = "http://www.w3.org/2000/svg";
 
-    // Текущее состояние приложения. Тарифы хранятся отдельно для каждого станка.
+    // Состояние приложения. Экономические ставки хранятся независимо для каждого станка.
     const state = {
       machineId: "wattsan",
       materialId: "stainless",
       thicknessIndex: 0,
-      modeId: "relief",
-      source: "manual",
-      svg: null,
+      modeId: "deep",
+      source: "manual", // "manual" | "cad"
+      cadData: null,    // результат разбора SVG или DXF
       economics: Object.fromEntries(
-        Object.entries(MACHINES).map(([id, machine]) => [id, { ...machine.economics }])
+        Object.entries(MACHINES).map(([id, m]) => [id, { ...m.economics }])
       )
     };
 
     /* =========================================================
-       2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ФОРМАТИРОВАНИЯ
+       2. УТИЛИТЫ ФОРМАТИРОВАНИЯ И ДОСТУПА К DOM
        ========================================================= */
-
     const $ = (id) => document.getElementById(id);
-    const numberFormat = new Intl.NumberFormat("ru-BY", {
+
+    const moneyFmt = new Intl.NumberFormat("ru-BY", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     });
-    const compactFormat = new Intl.NumberFormat("ru-BY", {
-      maximumFractionDigits: 2
-    });
-    const preciseFormat = new Intl.NumberFormat("ru-BY", {
-      maximumFractionDigits: 3
-    });
+    const numFmt = new Intl.NumberFormat("ru-BY", { maximumFractionDigits: 2 });
+    const numPreciseFmt = new Intl.NumberFormat("ru-BY", { maximumFractionDigits: 3 });
 
-    function formatMoney(value) {
-      return `${numberFormat.format(Number.isFinite(value) ? value : 0)} BYN`;
+    const formatMoney = (v) => `${moneyFmt.format(Number.isFinite(v) ? v : 0)} BYN`;
+    const formatNum = (v, digits = 2) => (digits === 3 ? numPreciseFmt : numFmt).format(Number.isFinite(v) ? v : 0);
+
+    // Вывод времени строго в формате мм:сс (например 02:14)
+    function formatDuration(totalSeconds) {
+      const sec = Math.max(0, Math.round(Number.isFinite(totalSeconds) ? totalSeconds : 0));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
-    function formatNumber(value, digits = 2) {
-      const formatter = digits === 3 ? preciseFormat : compactFormat;
-      return formatter.format(Number.isFinite(value) ? value : 0);
-    }
-
-    // Время выводится именно в формате мин:сек; минуты могут быть больше 59.
-    function formatDuration(seconds) {
-      const safeSeconds = Math.max(0, Math.round(Number.isFinite(seconds) ? seconds : 0));
-      const minutes = Math.floor(safeSeconds / 60);
-      const remainder = safeSeconds % 60;
-      return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
-    }
-
-    function formatFileSize(bytes) {
+    function formatBytes(bytes) {
       if (bytes < 1024) return `${bytes} Б`;
-      if (bytes < 1024 * 1024) return `${formatNumber(bytes / 1024, 2)} КБ`;
-      return `${formatNumber(bytes / (1024 * 1024), 2)} МБ`;
+      if (bytes < 1048576) return `${formatNum(bytes / 1024)} КБ`;
+      return `${formatNum(bytes / 1048576)} МБ`;
     }
 
-    function readNonNegative(input) {
-      const value = Number.parseFloat(input.value);
-      return Number.isFinite(value) && value >= 0 ? value : 0;
+    function readNonNegative(el) {
+      const val = Number.parseFloat(el.value);
+      return Number.isFinite(val) && val >= 0 ? val : 0;
     }
 
-    function currentMachine() {
-      return MACHINES[state.machineId];
-    }
-
-    function currentMaterial() {
-      return currentMachine().materials[state.materialId];
-    }
-
-    function currentThickness() {
-      return currentMaterial().thicknesses[state.thicknessIndex];
-    }
-
-    function currentPreset() {
-      const thickness = currentThickness();
-      return thickness.presets[state.modeId] || Object.values(thickness.presets)[0];
-    }
+    const getMachine = () => MACHINES[state.machineId];
+    const getMaterial = () => getMachine().materials[state.materialId];
+    const getThickness = () => getMaterial().thicknesses[state.thicknessIndex];
+    const getPreset = () => {
+      const th = getThickness();
+      return th.presets[state.modeId] || Object.values(th.presets)[0];
+    };
 
     /* =========================================================
-       3. ДИНАМИЧЕСКИЕ СПИСКИ МАТЕРИАЛОВ, ТОЛЩИН И РЕЖИМОВ
+       3. ДИНАМИЧЕСКОЕ ОБНОВЛЕНИЕ ОБОРУДОВАНИЯ И МАТЕРИАЛОВ
        ========================================================= */
-
     function populateMaterials() {
-      const machine = currentMachine();
+      const machine = getMachine();
       const entries = Object.entries(machine.materials);
       if (!machine.materials[state.materialId]) {
         state.materialId = entries[0][0];
       }
-
-      $("materialSelect").replaceChildren(
-        ...entries.map(([id, material]) => new Option(material.name, id))
-      );
+      $("materialSelect").replaceChildren(...entries.map(([id, mat]) => new Option(mat.name, id)));
       $("materialSelect").value = state.materialId;
       state.thicknessIndex = 0;
       populateThicknesses();
     }
 
     function populateThicknesses() {
-      const material = currentMaterial();
+      const material = getMaterial();
       if (state.thicknessIndex >= material.thicknesses.length) {
         state.thicknessIndex = 0;
       }
-
       $("thicknessSelect").replaceChildren(
-        ...material.thicknesses.map((thickness, index) => new Option(thickness.label, String(index)))
+        ...material.thicknesses.map((t, idx) => new Option(t.label, String(idx)))
       );
       $("thicknessSelect").value = String(state.thicknessIndex);
       populateModes();
     }
 
     function populateModes() {
-      const machine = currentMachine();
-      const thickness = currentThickness();
-      // У режима должна существовать запись в таблице выбранной толщины.
-      const availableModes = machine.modes.filter((mode) => thickness.presets[mode.id]);
-
-      if (!availableModes.some((mode) => mode.id === state.modeId)) {
-        state.modeId = availableModes[0].id;
+      const machine = getMachine();
+      const thickness = getThickness();
+      // Оставляем только режимы, допустимые для выбранного материала и толщины
+      const available = machine.modes.filter((m) => Boolean(thickness.presets[m.id]));
+      if (!available.some((m) => m.id === state.modeId)) {
+        state.modeId = available[0].id;
       }
-
-      $("modeSelect").replaceChildren(
-        ...availableModes.map((mode) => new Option(mode.name, mode.id))
-      );
+      $("modeSelect").replaceChildren(...available.map((m) => new Option(m.name, m.id)));
       $("modeSelect").value = state.modeId;
-
-      const onlyEngraving = availableModes.length === 1 && availableModes[0].id === "engrave";
-      $("modeSelect").title = onlyEngraving
-        ? "Для этого материала доступна только контурная гравировка"
-        : "";
     }
 
-    function updateMachineInterface() {
-      const machine = currentMachine();
+    function updateMachineUI() {
+      const machine = getMachine();
       document.documentElement.dataset.machine = machine.id;
 
       document.querySelectorAll(".machine-card").forEach((card) => {
@@ -2414,33 +2308,37 @@
         card.tabIndex = active ? 0 : -1;
       });
 
-      $("machineRange").textContent = `Диапазон: ${machine.speedRange}`;
+      $("machineRange").textContent = `Диапазон скорости: ${machine.speedRange}`;
       $("materialHint").textContent = machine.hint;
       $("resultMachine").textContent = machine.fullName;
-      $("idleFactorLabel").textContent = `K = ${formatNumber(machine.idleFactor, 2)}`;
-      $("frequencyCard").hidden = machine.id !== "wattsan";
-      updateSafety(machine);
+      $("idleFactorLabel").textContent = `K = ${formatNum(machine.idleFactor)}`;
+
+      // Частота импульсов показывается только для волоконного Wattsan,
+      // а для CO2 и TTS-PRO TF показывается карточка «Обдув / Газ»
+      const isWattsan = machine.id === "wattsan";
+      $("frequencyCard").hidden = !isWattsan;
+      $("assistCard").hidden = isWattsan;
+
+      updateSafetyBlock(machine);
       loadEconomicsInputs();
     }
 
     function selectMachine(machineId) {
       if (!MACHINES[machineId] || machineId === state.machineId) return;
-
       saveEconomicsInputs();
       state.machineId = machineId;
-      state.materialId = Object.keys(currentMachine().materials)[0];
+      state.materialId = Object.keys(getMachine().materials)[0];
       state.thicknessIndex = 0;
-      state.modeId = currentMachine().modes[0].id;
+      state.modeId = getMachine().modes[0].id;
 
       populateMaterials();
-      updateMachineInterface();
+      updateMachineUI();
       calculate();
     }
 
     /* =========================================================
-       4. ЭКОНОМИЧЕСКИЕ НАСТРОЙКИ
+       4. НАСТРОЙКИ ЭКОНОМИКИ
        ========================================================= */
-
     function saveEconomicsInputs() {
       state.economics[state.machineId] = {
         minute: readNonNegative($("minuteRateInput")),
@@ -2458,62 +2356,43 @@
     }
 
     function updateRatesPreview() {
-      const rates = state.economics[state.machineId];
-      $("ratesPreview").textContent = `${formatNumber(rates.minute)} / ${formatNumber(rates.wear)} / ${formatNumber(rates.setup)} BYN`;
+      const r = state.economics[state.machineId];
+      $("ratesPreview").textContent = `${formatNum(r.minute)} / ${formatNum(r.wear)} / ${formatNum(r.setup)} BYN`;
     }
 
     function resetCurrentRates() {
-      state.economics[state.machineId] = { ...currentMachine().economics };
+      state.economics[state.machineId] = { ...getMachine().economics };
       loadEconomicsInputs();
       calculate();
     }
 
     /* =========================================================
-       5. ПАРСЕР SVG И РАСЧЁТ ДЛИНЫ КОНТУРОВ
-       ---------------------------------------------------------
-       Основной метод: clone.getTotalLength() для каждого элемента.
-       Затем длина переводится из пользовательских единиц SVG в мм
-       с учётом width/viewBox и трансформаций групп.
+       5. ПАРСЕР SVG (DOMParser + getTotalLength + CTM)
        ========================================================= */
-
     function parseSvgLength(raw) {
       if (!raw) return null;
-      const match = String(raw).trim().match(
-        /^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*([a-z%]*)$/i
-      );
+      const match = String(raw).trim().match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*([a-z%]*)$/i);
       if (!match) return null;
-
       const value = Number.parseFloat(match[1]);
       const unit = (match[2] || "px").toLowerCase();
       if (!Number.isFinite(value) || unit === "%") return null;
 
-      const toMm = {
-        mm: 1,
-        cm: 10,
-        q: 0.25,
-        in: 25.4,
-        pt: 25.4 / 72,
-        pc: 25.4 / 6,
-        px: PX_TO_MM
-      };
-
+      const toMm = { mm: 1, cm: 10, q: 0.25, in: 25.4, pt: 25.4 / 72, pc: 25.4 / 6, px: PX_TO_MM };
       if (!(unit in toMm)) return null;
       return { value, unit, mm: value * toMm[unit] };
     }
 
     function parseViewBox(raw) {
       if (!raw) return null;
-      const values = raw.trim().split(/[\s,]+/).map(Number);
-      if (values.length !== 4 || values.some((value) => !Number.isFinite(value))) return null;
-      if (values[2] <= 0 || values[3] <= 0) return null;
-      return { x: values[0], y: values[1], width: values[2], height: values[3] };
+      const vals = raw.trim().split(/[\s,]+/).map(Number);
+      if (vals.length !== 4 || vals.some((v) => !Number.isFinite(v))) return null;
+      if (vals[2] <= 0 || vals[3] <= 0) return null;
+      return { x: vals[0], y: vals[1], width: vals[2], height: vals[3] };
     }
 
-    // Элементы внутри defs/clipPath/mask не являются самостоятельной траекторией.
-    function isRenderableGeometry(element) {
-      if (element.closest("defs, clipPath, mask, pattern, marker, symbol")) return false;
-
-      let node = element;
+    function isRenderableGeometry(el) {
+      if (el.closest("defs, clipPath, mask, pattern, marker, symbol")) return false;
+      let node = el;
       while (node && node.nodeType === 1) {
         const display = (node.getAttribute("display") || "").trim().toLowerCase();
         const style = node.getAttribute("style") || "";
@@ -2523,244 +2402,552 @@
       return true;
     }
 
-    // Аналитический запасной вариант для браузеров без getTotalLength() у фигур.
-    function fallbackGeometryLength(element) {
-      const tag = element.localName.toLowerCase();
-      const number = (name) => Number.parseFloat(element.getAttribute(name)) || 0;
+    // Аналитический расчёт длины как резервный вариант
+    function fallbackGeometryLength(el) {
+      const tag = el.localName.toLowerCase();
+      const attr = (name) => Number.parseFloat(el.getAttribute(name)) || 0;
 
-      if (tag === "line") {
-        return Math.hypot(number("x2") - number("x1"), number("y2") - number("y1"));
-      }
-      if (tag === "rect") {
-        return 2 * (Math.abs(number("width")) + Math.abs(number("height")));
-      }
-      if (tag === "circle") {
-        return 2 * Math.PI * Math.abs(number("r"));
-      }
+      if (tag === "line") return Math.hypot(attr("x2") - attr("x1"), attr("y2") - attr("y1"));
+      if (tag === "rect") return 2 * (Math.abs(attr("width")) + Math.abs(attr("height")));
+      if (tag === "circle") return 2 * Math.PI * Math.abs(attr("r"));
       if (tag === "ellipse") {
-        const rx = Math.abs(number("rx"));
-        const ry = Math.abs(number("ry"));
+        const rx = Math.abs(attr("rx"));
+        const ry = Math.abs(attr("ry"));
         return Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
       }
       if (tag === "polyline" || tag === "polygon") {
-        const values = (element.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number);
-        const points = [];
-        for (let index = 0; index + 1 < values.length; index += 2) {
-          if (Number.isFinite(values[index]) && Number.isFinite(values[index + 1])) {
-            points.push([values[index], values[index + 1]]);
-          }
+        const nums = (el.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number);
+        const pts = [];
+        for (let i = 0; i + 1 < nums.length; i += 2) {
+          if (Number.isFinite(nums[i]) && Number.isFinite(nums[i + 1])) pts.push([nums[i], nums[i + 1]]);
         }
-        let length = 0;
-        for (let index = 1; index < points.length; index += 1) {
-          length += Math.hypot(
-            points[index][0] - points[index - 1][0],
-            points[index][1] - points[index - 1][1]
-          );
+        let len = 0;
+        for (let i = 1; i < pts.length; i++) {
+          len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
         }
-        if (tag === "polygon" && points.length > 1) {
-          length += Math.hypot(
-            points[0][0] - points[points.length - 1][0],
-            points[0][1] - points[points.length - 1][1]
-          );
+        if (tag === "polygon" && pts.length > 1) {
+          len += Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]);
         }
-        return length;
+        return len;
       }
       return 0;
     }
 
-    // Один path может содержать несколько независимых subpath — это несколько врезок.
-    function countElementContours(element) {
-      if (element.localName.toLowerCase() !== "path") return 1;
-      const data = element.getAttribute("d") || "";
-      const moveCommands = data.match(/[Mm]/g);
-      return Math.max(1, moveCommands ? moveCommands.length : 0);
+    function countSvgSubpaths(el) {
+      if (el.localName.toLowerCase() !== "path") return 1;
+      const d = el.getAttribute("d") || "";
+      const moves = d.match(/[Mm]/g);
+      return Math.max(1, moves ? moves.length : 0);
     }
 
     function getSvgMetrics(svg) {
       const viewBox = parseViewBox(svg.getAttribute("viewBox"));
       const width = parseSvgLength(svg.getAttribute("width"));
       const height = parseSvgLength(svg.getAttribute("height"));
-      let mmPerUserUnit = PX_TO_MM;
-      let dimensionText = "Размер не задан · 96 DPI";
-      let scaleText = `1 ед. = ${formatNumber(PX_TO_MM, 3)} мм`;
+
+      let mmPerUnit = PX_TO_MM;
+      let dimensions = "96 DPI (безразмерный)";
+      let scale = `1 ед. = ${formatNum(PX_TO_MM, 3)} мм`;
 
       if (viewBox) {
         if (width && width.value > 0) {
-          mmPerUserUnit = width.mm / viewBox.width;
-          dimensionText = height && height.value > 0
-            ? `${formatNumber(width.mm)} × ${formatNumber(height.mm)} мм`
-            : `${formatNumber(width.mm)} мм по ширине`;
+          mmPerUnit = width.mm / viewBox.width;
+          dimensions = height && height.value > 0
+            ? `${formatNum(width.mm)} × ${formatNum(height.mm)} мм`
+            : `ширина ${formatNum(width.mm)} мм`;
         } else if (height && height.value > 0) {
-          mmPerUserUnit = height.mm / viewBox.height;
-          dimensionText = `${formatNumber(height.mm)} мм по высоте`;
+          mmPerUnit = height.mm / viewBox.height;
+          dimensions = `высота ${formatNum(height.mm)} мм`;
         } else {
-          dimensionText = `viewBox ${formatNumber(viewBox.width)} × ${formatNumber(viewBox.height)}`;
+          dimensions = `viewBox ${formatNum(viewBox.width)} × ${formatNum(viewBox.height)}`;
         }
-        scaleText = `1 ед. = ${formatNumber(mmPerUserUnit, 3)} мм`;
+        scale = `1 ед. = ${formatNum(mmPerUnit, 3)} мм`;
       } else if (width && height) {
-        dimensionText = `${formatNumber(width.mm)} × ${formatNumber(height.mm)} мм`;
+        dimensions = `${formatNum(width.mm)} × ${formatNum(height.mm)} мм`;
       }
 
-      return { viewBox, width, height, mmPerUserUnit, dimensionText, scaleText };
+      return { viewBox, width, height, mmPerUnit, dimensions, scale };
+    }
+
+    function sanitizeSvgForPreview(svg) {
+      const clone = svg.cloneNode(true);
+      clone.querySelectorAll("script, foreignObject, iframe, object, embed, canvas, audio, video").forEach((n) => n.remove());
+      [clone, ...clone.querySelectorAll("*")].forEach((el) => {
+        Array.from(el.attributes).forEach((attr) => {
+          const n = attr.name.toLowerCase();
+          const v = attr.value.trim().toLowerCase();
+          if (n.startsWith("on")) el.removeAttribute(attr.name);
+          if ((n === "href" || n.endsWith(":href")) && v.startsWith("javascript:")) el.removeAttribute(attr.name);
+        });
+      });
+      clone.setAttribute("xmlns", SVG_NS);
+      if (!clone.getAttribute("viewBox") && (!parseSvgLength(clone.getAttribute("width")) || !parseSvgLength(clone.getAttribute("height")))) {
+        clone.setAttribute("width", "800");
+        clone.setAttribute("height", "600");
+      }
+      return clone;
     }
 
     function parseSvg(svgText, fileName) {
-      const cleanText = svgText.replace(/^\uFEFF/, "");
-      const documentSvg = new DOMParser().parseFromString(cleanText, "image/svg+xml");
-      const parserError = documentSvg.querySelector("parsererror");
-      if (parserError) {
-        throw new Error("Файл повреждён или не является корректным SVG/XML.");
+      const clean = svgText.replace(/^\uFEFF/, "");
+      const doc = new DOMParser().parseFromString(clean, "image/svg+xml");
+      if (doc.querySelector("parsererror")) {
+        throw new Error("Файл повреждён или не является корректным XML/SVG.");
       }
 
-      const svg = documentSvg.documentElement;
+      const svg = doc.documentElement;
       if (!svg || svg.localName.toLowerCase() !== "svg") {
         throw new Error("Корневой элемент файла не является <svg>.");
       }
 
       const allElements = Array.from(svg.querySelectorAll(GEOMETRY_SELECTOR));
-      const geometry = allElements
-        .map((element, index) => ({ element, index }))
-        .filter(({ element }) => isRenderableGeometry(element));
+      const renderable = allElements
+        .map((el, idx) => ({ el, idx }))
+        .filter(({ el }) => isRenderableGeometry(el));
 
-      if (geometry.length === 0) {
-        throw new Error("В SVG не найдено видимых элементов path, rect, circle, ellipse, line, polyline или polygon.");
+      if (renderable.length === 0) {
+        throw new Error("В SVG не найдено видимых контуров (path, rect, circle, ellipse, line, polyline, polygon).");
       }
 
       const metrics = getSvgMetrics(svg);
 
-      /*
-       * Создаём невидимую копию SVG. Размер viewport делаем равным viewBox,
-       * поэтому getCTM() возвращает масштаб трансформаций в пользовательских
-       * единицах чертежа. Сама копия на экран не влияет.
-       */
-      const measuringSvg = svg.cloneNode(true);
+      // Скрытый SVG-контейнер в DOM для точного вызова getTotalLength() и getCTM()
+      const probe = svg.cloneNode(true);
       if (metrics.viewBox) {
-        measuringSvg.setAttribute("width", String(metrics.viewBox.width));
-        measuringSvg.setAttribute("height", String(metrics.viewBox.height));
+        probe.setAttribute("width", String(metrics.viewBox.width));
+        probe.setAttribute("height", String(metrics.viewBox.height));
       } else if (metrics.width && metrics.height) {
-        measuringSvg.setAttribute("width", String(metrics.width.value));
-        measuringSvg.setAttribute("height", String(metrics.height.value));
+        probe.setAttribute("width", String(metrics.width.value));
+        probe.setAttribute("height", String(metrics.height.value));
       } else {
-        measuringSvg.setAttribute("width", "1000");
-        measuringSvg.setAttribute("height", "1000");
+        probe.setAttribute("width", "1000");
+        probe.setAttribute("height", "1000");
       }
-      measuringSvg.setAttribute("aria-hidden", "true");
-      measuringSvg.style.cssText = "position:absolute;left:-1000000px;top:0;opacity:0;pointer-events:none;";
-      document.body.appendChild(measuringSvg);
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:absolute;left:-999999px;top:0;opacity:0;pointer-events:none;";
+      document.body.appendChild(probe);
 
       let totalLengthMm = 0;
       let contours = 0;
 
       try {
-        const clones = measuringSvg.querySelectorAll(GEOMETRY_SELECTOR);
+        const probeList = probe.querySelectorAll(GEOMETRY_SELECTOR);
+        renderable.forEach(({ el, idx }) => {
+          const target = probeList[idx];
+          if (!target) return;
 
-        geometry.forEach(({ element }, i) => {
-          const clone = clones[i];
-          if (!clone) return;
-
-          let userLength = 0;
+          let userLen = 0;
           try {
-            if (typeof clone.getTotalLength === "function") {
-              userLength = clone.getTotalLength();
+            if (typeof target.getTotalLength === "function") {
+              userLen = target.getTotalLength();
             }
-          } catch (error) {
-            userLength = 0;
+          } catch (_) {
+            userLen = 0;
           }
 
-          if (!Number.isFinite(userLength) || userLength <= 0) {
-            userLength = fallbackGeometryLength(element);
+          if (!Number.isFinite(userLen) || userLen <= 0) {
+            userLen = fallbackGeometryLength(el);
           }
-          if (!Number.isFinite(userLength) || userLength <= 0) return;
+          if (!Number.isFinite(userLen) || userLen <= 0) return;
 
-          // Для поворота и равномерного масштаба sqrt(|det CTM|) — масштаб длины.
-          let transformScale = 1;
+          let ctmScale = 1;
           try {
-            if (typeof clone.getCTM === "function") {
-              const matrix = clone.getCTM();
-              if (matrix) {
-                const determinantScale = Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c));
-                if (Number.isFinite(determinantScale) && determinantScale > 0) {
-                  transformScale = determinantScale;
-                }
+            if (typeof target.getCTM === "function") {
+              const m = target.getCTM();
+              if (m) {
+                const detScale = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+                if (Number.isFinite(detScale) && detScale > 0) ctmScale = detScale;
               }
             }
-          } catch (error) {
-            transformScale = 1;
+          } catch (_) {
+            ctmScale = 1;
           }
 
-          totalLengthMm += userLength * transformScale * metrics.mmPerUserUnit;
-          contours += countElementContours(element);
+          totalLengthMm += userLen * ctmScale * metrics.mmPerUnit;
+          contours += countSvgSubpaths(el);
         });
       } finally {
-        measuringSvg.remove();
+        probe.remove();
       }
 
       if (totalLengthMm <= 0 || contours <= 0) {
-        throw new Error("Геометрия найдена, но её длина равна нулю. Проверьте контуры макета.");
+        throw new Error("Элементы найдены, но суммарная длина контуров равна нулю.");
       }
 
+      const safeSvg = sanitizeSvgForPreview(svg);
+      const previewMarkup = new XMLSerializer().serializeToString(safeSvg);
+
       return {
+        format: "SVG",
         fileName,
         lengthMm: totalLengthMm,
         contours,
-        svg,
-        dimensionText: metrics.dimensionText,
-        scaleText: metrics.scaleText
+        dimensions: metrics.dimensions,
+        scale: metrics.scale,
+        previewSvgString: previewMarkup
       };
     }
 
     /* =========================================================
-       6. БЕЗОПАСНОЕ ПРЕВЬЮ SVG
+       6. ПАРСЕР ТЕКСТОВЫХ DXF-ФАЙЛОВ (НА ЧИСТОМ JS)
        ---------------------------------------------------------
-       SVG показывается через Blob в <img>: скрипты и обработчики
-       событий не выполняются, а стили файла не ломают интерфейс.
+       Разбирает пары (код группы, значение), читает $INSUNITS
+       из HEADER (если указано) и обрабатывает секцию ENTITIES:
+       - LINE (10,20 -> 11,21)
+       - CIRCLE (10,20, радиус 40)
+       - ARC (10,20, радиус 40, углы 50..51)
+       - LWPOLYLINE (вершины 10,20, флаг 70 замкнутости, bulge 42)
+       - POLYLINE / VERTEX / SEQEND (поддержка DXF R12)
+       После парсинга генерирует SVG-превью для светлого окна.
        ========================================================= */
+    function parseDxf(dxfText, fileName) {
+      const clean = dxfText.replace(/^\uFEFF/, "");
+      const lines = clean.split(/\r\n|\r|\n/);
 
-    function sanitizeSvgForPreview(svg) {
-      const clone = svg.cloneNode(true);
-      clone.querySelectorAll("script, foreignObject, iframe, object, embed, canvas, audio, video").forEach((node) => node.remove());
+      // Проверка, что файл не бинарный DXF
+      if (clean.startsWith("AutoCAD Binary DXF")) {
+        throw new Error("Загружен бинарный DXF. Пожалуйста, сохраните чертёж в текстовом формате ASCII DXF.");
+      }
 
-      [clone, ...clone.querySelectorAll("*")].forEach((element) => {
-        Array.from(element.attributes).forEach((attribute) => {
-          const name = attribute.name.toLowerCase();
-          const value = attribute.value.trim().toLowerCase();
-          if (name.startsWith("on")) element.removeAttribute(attribute.name);
-          if ((name === "href" || name.endsWith(":href")) && value.startsWith("javascript:")) {
-            element.removeAttribute(attribute.name);
-          }
-        });
-      });
-
-      clone.setAttribute("xmlns", SVG_NS);
-      if (!clone.getAttribute("viewBox")) {
-        const width = parseSvgLength(clone.getAttribute("width"));
-        const height = parseSvgLength(clone.getAttribute("height"));
-        if (!width || !height) {
-          clone.setAttribute("width", "800");
-          clone.setAttribute("height", "600");
+      // Собираем массив пар { code, value }
+      const pairs = [];
+      for (let i = 0; i + 1 < lines.length; i += 2) {
+        const code = Number.parseInt(lines[i].trim(), 10);
+        const value = lines[i + 1].trim();
+        if (!Number.isNaN(code)) {
+          pairs.push({ code, value });
         }
       }
-      return clone;
-    }
 
-    function renderSvgPreview(svg, fileName) {
-      const safeClone = sanitizeSvgForPreview(svg);
-      const source = new XMLSerializer().serializeToString(safeClone);
-      const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const image = $("svgPreviewImage");
+      if (pairs.length < 4) {
+        throw new Error("Не удалось прочитать структуру DXF-файла.");
+      }
 
-      image.onload = () => URL.revokeObjectURL(url);
-      image.onerror = () => {
-        URL.revokeObjectURL(url);
-        showFileError("Превью не удалось построить, но расчёт геометрии выполнен.");
+      // 1. Ищем $INSUNITS в секции HEADER для корректного пересчёта единиц в мм
+      let unitFactor = 1; // По умолчанию 1 единица DXF = 1 мм (стандарт CAD для резки)
+      let unitLabel = "1 ед. = 1 мм (умолч.)";
+      const insunitsMap = {
+        1: { factor: 25.4, label: "Дюймы (1 ед. = 25,4 мм)" },
+        2: { factor: 304.8, label: "Футы (1 ед. = 304,8 мм)" },
+        4: { factor: 1, label: "Миллиметры (1:1)" },
+        5: { factor: 10, label: "Сантиметры (1 ед. = 10 мм)" },
+        6: { factor: 1000, label: "Метры (1 ед. = 1000 мм)" }
       };
-      image.alt = `Превью макета ${fileName}`;
-      image.src = url;
+
+      for (let i = 0; i < pairs.length - 1; i++) {
+        if (pairs[i].code === 9 && pairs[i].value === "$INSUNITS") {
+          for (let j = i + 1; j < Math.min(i + 5, pairs.length); j++) {
+            if (pairs[j].code === 70) {
+              const code70 = Number.parseInt(pairs[j].value, 10);
+              if (insunitsMap[code70]) {
+                unitFactor = insunitsMap[code70].factor;
+                unitLabel = insunitsMap[code70].label;
+              }
+              break;
+            }
+          }
+          break;
+        }
+      }
+
+      // 2. Извлекаем сущности из секции ENTITIES
+      let inEntities = false;
+      let hasSectionMarkers = false;
+      const entities = [];
+      let currentEntity = null;
+      let polyAccum = null; // Для старого формата POLYLINE + VERTEX + SEQEND
+
+      for (let i = 0; i < pairs.length; i++) {
+        const { code, value } = pairs[i];
+        const upper = value.toUpperCase();
+
+        if (code === 0 && upper === "SECTION") {
+          hasSectionMarkers = true;
+          const next = pairs[i + 1];
+          if (next && next.code === 2 && next.value.toUpperCase() === "ENTITIES") {
+            inEntities = true;
+            i += 1;
+            continue;
+          }
+        }
+
+        if (code === 0 && upper === "ENDSEC") {
+          if (inEntities) {
+            if (currentEntity) {
+              entities.push(currentEntity);
+              currentEntity = null;
+            }
+            inEntities = false;
+          }
+          continue;
+        }
+
+        if (code === 0 && upper === "EOF") {
+          if (currentEntity) {
+            entities.push(currentEntity);
+            currentEntity = null;
+          }
+          break;
+        }
+
+        if (!inEntities && hasSectionMarkers) continue;
+
+        if (code === 0) {
+          // Обработка устаревших POLYLINE / VERTEX / SEQEND
+          if (upper === "POLYLINE") {
+            if (currentEntity) entities.push(currentEntity);
+            currentEntity = null;
+            polyAccum = { type: "LWPOLYLINE", closed: false, vertices: [] };
+            continue;
+          }
+          if (upper === "VERTEX" && polyAccum) {
+            polyAccum.vertices.push({ x: 0, y: 0, bulge: 0 });
+            continue;
+          }
+          if (upper === "SEQEND" && polyAccum) {
+            entities.push(polyAccum);
+            polyAccum = null;
+            continue;
+          }
+
+          if (currentEntity) entities.push(currentEntity);
+          currentEntity = { type: upper, props: [], vertices: [] };
+          continue;
+        }
+
+        if (polyAccum) {
+          if (polyAccum.vertices.length === 0) {
+            if (code === 70) polyAccum.closed = (Number.parseInt(value, 10) & 1) === 1;
+          } else {
+            const v = polyAccum.vertices[polyAccum.vertices.length - 1];
+            if (code === 10) v.x = Number.parseFloat(value) || 0;
+            else if (code === 20) v.y = Number.parseFloat(value) || 0;
+            else if (code === 42) v.bulge = Number.parseFloat(value) || 0;
+          }
+          continue;
+        }
+
+        if (!currentEntity) continue;
+
+        if (currentEntity.type === "LWPOLYLINE") {
+          if (code === 10) {
+            currentEntity.vertices.push({ x: Number.parseFloat(value) || 0, y: 0, bulge: 0 });
+          } else if (code === 20 && currentEntity.vertices.length > 0) {
+            currentEntity.vertices[currentEntity.vertices.length - 1].y = Number.parseFloat(value) || 0;
+          } else if (code === 42 && currentEntity.vertices.length > 0) {
+            currentEntity.vertices[currentEntity.vertices.length - 1].bulge = Number.parseFloat(value) || 0;
+          } else {
+            currentEntity.props.push({ code, value });
+          }
+        } else {
+          currentEntity.props.push({ code, value });
+        }
+      }
+
+      if (currentEntity) entities.push(currentEntity);
+
+      // 3. Вычисляем длину, контуры, габариты и строим элементы SVG-превью
+      let totalLengthMm = 0;
+      let contours = 0;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const svgShapes = [];
+
+      const expandBox = (x, y) => {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      };
+
+      const getProp = (ent, code, def = 0) => {
+        const found = ent.props.find((p) => p.code === code);
+        if (!found) return def;
+        const n = Number.parseFloat(found.value);
+        return Number.isFinite(n) ? n : def;
+      };
+
+      // Расчёт длины сегмента полилинии (с поддержкой кривизны bulge)
+      function segmentLengthAndPath(p1, p2, bulge) {
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const chord = Math.hypot(dx, dy);
+        if (chord <= 1e-9) return { length: 0, svgCmd: "" };
+
+        if (!bulge || Math.abs(bulge) < 1e-6) {
+          return {
+            length: chord,
+            svgCmd: `L ${p2.x.toFixed(4)} ${(-p2.y).toFixed(4)}`
+          };
+        }
+
+        // Для дуги через bulge: центральный угол theta = 4 * atan(|bulge|)
+        const theta = 4 * Math.atan(Math.abs(bulge));
+        const radius = chord / (2 * Math.sin(theta / 2));
+        const arcLen = radius * theta;
+        const largeArc = Math.abs(bulge) > 1 ? 1 : 0;
+        // В SVG ось Y перевёрнута (-y), поэтому направление sweep меняется
+        const sweep = bulge > 0 ? 0 : 1;
+
+        return {
+          length: arcLen,
+          svgCmd: `A ${radius.toFixed(4)} ${radius.toFixed(4)} 0 ${largeArc} ${sweep} ${p2.x.toFixed(4)} ${(-p2.y).toFixed(4)}`
+        };
+      }
+
+      for (const ent of entities) {
+        if (ent.type === "LINE") {
+          const x1 = getProp(ent, 10);
+          const y1 = getProp(ent, 20);
+          const x2 = getProp(ent, 11);
+          const y2 = getProp(ent, 21);
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          if (len > 0) {
+            totalLengthMm += len * unitFactor;
+            contours += 1;
+            expandBox(x1, y1);
+            expandBox(x2, y2);
+            svgShapes.push(`<line x1="${x1.toFixed(4)}" y1="${(-y1).toFixed(4)}" x2="${x2.toFixed(4)}" y2="${(-y2).toFixed(4)}" />`);
+          }
+        } else if (ent.type === "CIRCLE") {
+          const cx = getProp(ent, 10);
+          const cy = getProp(ent, 20);
+          const r = Math.abs(getProp(ent, 40));
+          if (r > 0) {
+            totalLengthMm += 2 * Math.PI * r * unitFactor;
+            contours += 1;
+            expandBox(cx - r, cy - r);
+            expandBox(cx + r, cy + r);
+            svgShapes.push(`<circle cx="${cx.toFixed(4)}" cy="${(-cy).toFixed(4)}" r="${r.toFixed(4)}" />`);
+          }
+        } else if (ent.type === "ARC") {
+          const cx = getProp(ent, 10);
+          const cy = getProp(ent, 20);
+          const r = Math.abs(getProp(ent, 40));
+          const startDeg = getProp(ent, 50);
+          const endDeg = getProp(ent, 51);
+          if (r > 0) {
+            // В DXF дуга всегда строится против часовой стрелки от startDeg к endDeg
+            let sweepDeg = (endDeg - startDeg) % 360;
+            if (sweepDeg <= 0) sweepDeg += 360;
+
+            const arcLen = r * (sweepDeg * Math.PI / 180);
+            totalLengthMm += arcLen * unitFactor;
+            contours += 1;
+
+            const a1 = (startDeg * Math.PI) / 180;
+            const a2 = (endDeg * Math.PI) / 180;
+            const sx = cx + r * Math.cos(a1);
+            const sy = cy + r * Math.sin(a1);
+            const ex = cx + r * Math.cos(a2);
+            const ey = cy + r * Math.sin(a2);
+
+            expandBox(sx, sy);
+            expandBox(ex, ey);
+            // Проверяем крайние точки (0°, 90°, 180°, 270°) для точного габарита дуги
+            [0, 90, 180, 270].forEach((deg) => {
+              let rel = (deg - startDeg) % 360;
+              if (rel < 0) rel += 360;
+              if (rel <= sweepDeg) {
+                const rad = (deg * Math.PI) / 180;
+                expandBox(cx + r * Math.cos(rad), cy + r * Math.sin(rad));
+              }
+            });
+
+            const largeArc = sweepDeg > 180 ? 1 : 0;
+            // При перевороте оси Y (SVG) движение против часовой стрелки в DXF становится sweep-flag = 0
+            svgShapes.push(
+              `<path d="M ${sx.toFixed(4)} ${(-sy).toFixed(4)} A ${r.toFixed(4)} ${r.toFixed(4)} 0 ${largeArc} 0 ${ex.toFixed(4)} ${(-ey).toFixed(4)}" />`
+            );
+          }
+        } else if (ent.type === "LWPOLYLINE") {
+          const verts = ent.vertices || [];
+          if (verts.length < 2) continue;
+
+          const flags = ent.closed !== undefined ? (ent.closed ? 1 : 0) : Math.round(getProp(ent, 70, 0));
+          const isClosed = (flags & 1) === 1;
+
+          let polyLen = 0;
+          const dParts = [`M ${verts[0].x.toFixed(4)} ${(-verts[0].y).toFixed(4)}`];
+          expandBox(verts[0].x, verts[0].y);
+
+          for (let i = 0; i < verts.length - 1; i++) {
+            const seg = segmentLengthAndPath(verts[i], verts[i + 1], verts[i].bulge);
+            polyLen += seg.length;
+            if (seg.svgCmd) dParts.push(seg.svgCmd);
+            expandBox(verts[i + 1].x, verts[i + 1].y);
+          }
+
+          if (isClosed) {
+            const last = verts[verts.length - 1];
+            const first = verts[0];
+            const seg = segmentLengthAndPath(last, first, last.bulge);
+            polyLen += seg.length;
+            if (seg.svgCmd) dParts.push(seg.svgCmd);
+            dParts.push("Z");
+          }
+
+          if (polyLen > 0) {
+            totalLengthMm += polyLen * unitFactor;
+            contours += 1;
+            svgShapes.push(`<path d="${dParts.join(" ")}" />`);
+          }
+        }
+      }
+
+      if (totalLengthMm <= 0 || contours <= 0 || !Number.isFinite(minX)) {
+        throw new Error("В секции ENTITIES файла DXF не найдено поддерживаемых примитивов (LINE, CIRCLE, ARC, LWPOLYLINE).");
+      }
+
+      const rawWidth = Math.max(1e-3, maxX - minX);
+      const rawHeight = Math.max(1e-3, maxY - minY);
+      const widthMm = rawWidth * unitFactor;
+      const heightMm = rawHeight * unitFactor;
+
+      // Поля вокруг чертежа (5% от максимального размера)
+      const pad = Math.max(rawWidth, rawHeight) * 0.06;
+      const vbX = minX - pad;
+      const vbY = -maxY - pad;
+      const vbW = rawWidth + pad * 2;
+      const vbH = rawHeight + pad * 2;
+
+      const previewSvgString = [
+        `<svg xmlns="${SVG_NS}" viewBox="${vbX.toFixed(4)} ${vbY.toFixed(4)} ${vbW.toFixed(4)} ${vbH.toFixed(4)}">`,
+        `<g fill="none" stroke="#2563EB" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round">`,
+        ...svgShapes,
+        `</g>`,
+        `</svg>`
+      ].join("");
+
+      return {
+        format: "DXF",
+        fileName,
+        lengthMm: totalLengthMm,
+        contours,
+        dimensions: `${formatNum(widthMm)} × ${formatNum(heightMm)} мм`,
+        scale: unitLabel,
+        previewSvgString
+      };
     }
 
-    function showFileError(message) {
-      $("fileError").textContent = message;
+    /* =========================================================
+       7. ОТОБРАЖЕНИЕ ПРЕВЬЮ И ЗАГРУЗКА ФАЙЛОВ (.SVG / .DXF)
+       ========================================================= */
+    function renderCadPreview(svgMarkup, fileName) {
+      const blob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const img = $("cadPreviewImg");
+      img.onload = () => URL.revokeObjectURL(url);
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showFileError("Превью чертежа не удалось построить, но геометрические данные рассчитаны.");
+      };
+      img.alt = `Превью чертежа ${fileName}`;
+      img.src = url;
+    }
+
+    function showFileError(msg) {
+      $("fileError").textContent = msg;
       $("fileError").hidden = false;
     }
 
@@ -2769,108 +2956,165 @@
       $("fileError").hidden = true;
     }
 
-    function clearSvg() {
-      state.svg = null;
-      $("svgFileInput").value = "";
-      $("svgResult").hidden = true;
-      $("svgPreviewImage").removeAttribute("src");
+    function applyParsedCad(parsed, fileSizeBytes) {
+      state.cadData = parsed;
+      $("cadFormatBadge").textContent = parsed.format;
+      $("cadPreviewTag").textContent = `${parsed.format} PREVIEW`;
+      $("cadFileName").textContent = parsed.fileName;
+      $("cadFileName").title = parsed.fileName;
+      $("cadFileMeta").textContent = `${formatBytes(fileSizeBytes)} · ${parsed.contours} контур(ов)`;
+      $("cadLengthStat").textContent = `${formatNum(parsed.lengthMm)} мм`;
+      $("cadContoursStat").textContent = String(parsed.contours);
+      $("cadDimensionsStat").textContent = parsed.dimensions;
+      $("cadDimensionsStat").title = parsed.dimensions;
+      $("cadScaleStat").textContent = parsed.scale;
+      $("cadScaleStat").title = parsed.scale;
+
+      $("cadResult").hidden = false;
+      $("dropzone").classList.add("has-file");
+      $("dropzone").querySelector(".dropzone-title").innerHTML =
+        'Перетащите другой .svg / .dxf или <span class="link-accent">выберите файл</span>';
+
+      renderCadPreview(parsed.previewSvgString, parsed.fileName);
+      activateSource("cad");
+    }
+
+    function clearCadFile() {
+      state.cadData = null;
+      $("cadFileInput").value = "";
+      $("cadResult").hidden = true;
+      $("cadPreviewImg").removeAttribute("src");
       $("dropzone").classList.remove("has-file");
+      $("dropzone").querySelector(".dropzone-title").innerHTML =
+        'Перетащите файл .svg или .dxf сюда или <span class="link-accent">выберите с компьютера</span>';
       clearFileError();
       calculate();
     }
 
-    async function handleSvgFile(file) {
+    async function handleCadFile(file) {
       if (!file) return;
       clearFileError();
 
-      const validExtension = /\.svg$/i.test(file.name);
-      const validType = !file.type || file.type === "image/svg+xml";
-      if (!validExtension && !validType) {
-        showFileError("Выберите файл с расширением .svg.");
+      const isSvg = /\.svg$/i.test(file.name) || file.type === "image/svg+xml";
+      const isDxf = /\.dxf$/i.test(file.name);
+
+      if (!isSvg && !isDxf) {
+        showFileError("Поддерживаются только векторные файлы с расширением .svg или .dxf.");
         return;
       }
       if (file.size === 0) {
-        showFileError("Файл пуст. Выберите корректный SVG-макет.");
+        showFileError("Выбранный файл пуст.");
         return;
       }
       if (file.size > 25 * 1024 * 1024) {
-        showFileError("Файл больше 25 МБ. Упростите макет или разбейте его на части.");
+        showFileError("Размер файла превышает 25 МБ.");
         return;
       }
 
-      $("dropzone").classList.add("has-file");
-      $("dropzone").querySelector(".dropzone-title").textContent = "Чтение геометрии SVG…";
-
       try {
         const text = await file.text();
-        const parsed = parseSvg(text, file.name);
-        state.svg = parsed;
-
-        $("svgFileName").textContent = file.name;
-        $("svgFileName").title = file.name;
-        $("svgFileSize").textContent = `${formatFileSize(file.size)} · ${parsed.contours} контур(ов)`;
-        $("svgLengthStat").textContent = `${formatNumber(parsed.lengthMm)} мм`;
-        $("svgContoursStat").textContent = String(parsed.contours);
-        $("svgDimensionsStat").textContent = parsed.dimensionText;
-        $("svgDimensionsStat").title = parsed.dimensionText;
-        $("svgScaleStat").textContent = parsed.scaleText;
-        $("svgScaleStat").title = parsed.scaleText;
-        $("svgResult").hidden = false;
-        $("dropzone").querySelector(".dropzone-title").innerHTML = "Перетащите другой SVG или <span class=\"browse-text\">выберите файл</span>";
-        renderSvgPreview(parsed.svg, file.name);
-        activateSource("svg");
-      } catch (error) {
-        console.error("Ошибка разбора SVG:", error);
-        state.svg = null;
-        $("svgResult").hidden = true;
-        showFileError(error.message || "Не удалось разобрать SVG-файл.");
-        $("dropzone").querySelector(".dropzone-title").innerHTML = "Повторите загрузку или <span class=\"browse-text\">выберите другой SVG</span>";
+        const parsed = isDxf ? parseDxf(text, file.name) : parseSvg(text, file.name);
+        applyParsedCad(parsed, file.size);
+      } catch (err) {
+        console.error("Ошибка разбора макета:", err);
+        state.cadData = null;
+        $("cadResult").hidden = true;
+        showFileError(err.message || "Не удалось разобрать файл макета.");
         calculate();
       }
     }
 
     /* =========================================================
-       7. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ИСТОЧНИКА ДАННЫХ
+       8. ВСТРОЕННЫЕ ТЕСТОВЫЕ МАКЕТЫ (ДЛЯ БЫСТРОЙ ПРОВЕРКИ)
        ========================================================= */
+    function loadSampleSvg() {
+      const sampleSvg = [
+        `<svg xmlns="${SVG_NS}" width="120mm" height="70mm" viewBox="0 0 120 70">`,
+        `  <rect x="5" y="5" width="110" height="60" rx="6" fill="none" stroke="#1E293B" stroke-width="0.6"/>`,
+        `  <circle cx="14" cy="14" r="2.2" fill="none" stroke="#2563EB" stroke-width="0.5"/>`,
+        `  <circle cx="106" cy="14" r="2.2" fill="none" stroke="#2563EB" stroke-width="0.5"/>`,
+        `  <circle cx="14" cy="56" r="2.2" fill="none" stroke="#2563EB" stroke-width="0.5"/>`,
+        `  <circle cx="106" cy="56" r="2.2" fill="none" stroke="#2563EB" stroke-width="0.5"/>`,
+        `  <path d="M25 35 H95 M30 22 L42 22 L42 48 L30 48 Z" fill="none" stroke="#059669" stroke-width="0.6"/>`,
+        `  <ellipse cx="76" cy="35" rx="14" ry="9" fill="none" stroke="#2563EB" stroke-width="0.6"/>`,
+        `</svg>`
+      ].join("\n");
 
-    function activateSource(source) {
-      if (source !== "manual" && source !== "svg") return;
-      state.source = source;
+      clearFileError();
+      const parsed = parseSvg(sampleSvg, "sample-plate-ndtp.svg");
+      applyParsedCad(parsed, new Blob([sampleSvg]).size);
+    }
 
-      document.querySelectorAll(".source-tab").forEach((tab) => {
-        const active = tab.dataset.source === source;
-        tab.classList.toggle("active", active);
-        tab.setAttribute("aria-selected", String(active));
-        tab.tabIndex = active ? 0 : -1;
-      });
+    function loadSampleDxf() {
+      const sampleDxf = [
+        "0", "SECTION",
+        "2", "HEADER",
+        "9", "$INSUNITS",
+        "70", "4",
+        "0", "ENDSEC",
+        "0", "SECTION",
+        "2", "ENTITIES",
+        "0", "LWPOLYLINE",
+        "70", "1",
+        "10", "0", "20", "0",
+        "10", "100", "20", "0",
+        "10", "100", "20", "60",
+        "10", "0", "20", "60",
+        "0", "CIRCLE",
+        "10", "15", "20", "15", "40", "4",
+        "0", "CIRCLE",
+        "10", "85", "20", "15", "40", "4",
+        "0", "CIRCLE",
+        "10", "50", "20", "35", "40", "12",
+        "0", "ARC",
+        "10", "50", "20", "35", "40", "18", "50", "0", "51", "180",
+        "0", "LINE",
+        "10", "25", "20", "50", "11", "75", "21", "50",
+        "0", "ENDSEC",
+        "0", "EOF"
+      ].join("\n");
 
-      $("manualPanel").hidden = source !== "manual";
-      $("svgPanel").hidden = source !== "svg";
-      calculate();
+      clearFileError();
+      const parsed = parseDxf(sampleDxf, "sample-bracket-ndtp.dxf");
+      applyParsedCad(parsed, new Blob([sampleDxf]).size);
     }
 
     /* =========================================================
-       8. ГЛАВНЫЙ РАСЧЁТ ВРЕМЕНИ И СЕБЕСТОИМОСТИ
-       ---------------------------------------------------------
-       T = (L / V × N + C × t) × K
-       L — длина, мм; V — скорость, мм/с; N — число проходов;
-       C — контуры; t — позиционирование на контур, с;
-       K — коэффициент холостых перемещений.
-
-       S = T / 60 × R + (L × N / 1000) × A + P
-       R — BYN/мин; A — BYN/м; P — подготовка заказа, BYN.
+       9. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК И ГЛАВНЫЙ РАСЧЁТ
        ========================================================= */
+    function activateSource(source) {
+      if (source !== "manual" && source !== "cad") return;
+      state.source = source;
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.dataset.source === source;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+
+      $("manualPanel").hidden = source !== "manual";
+      $("cadPanel").hidden = source !== "cad";
+      calculate();
+    }
+
+    function updateSafetyBlock(machine) {
+      $("safetyWave").textContent = machine.safety.wave;
+      $("safetyLead").textContent = machine.safety.lead;
+      $("gogglesText").textContent = machine.safety.goggles;
+      $("ventText").textContent = machine.safety.vent;
+      $("extraSafetyText").textContent = machine.safety.extra;
+    }
 
     function getJobData() {
-      if (state.source === "svg") {
-        if (!state.svg) {
-          return { valid: false, lengthMm: 0, contours: 0, sourceName: "SVG не загружен" };
+      if (state.source === "cad") {
+        if (!state.cadData) {
+          return { valid: false, lengthMm: 0, contours: 0, sourceName: "Файл не загружен" };
         }
         return {
           valid: true,
-          lengthMm: state.svg.lengthMm,
-          contours: state.svg.contours,
-          sourceName: `SVG · ${state.svg.fileName}`
+          lengthMm: state.cadData.lengthMm,
+          contours: state.cadData.contours,
+          sourceName: `${state.cadData.format} · ${state.cadData.fileName}`
         };
       }
 
@@ -2882,123 +3126,120 @@
       };
     }
 
-    function updateSafety(machine) {
-      $("safetyWave").textContent = machine.safety.wave;
-      $("safetyLead").textContent = machine.safety.lead;
-      $("gogglesText").textContent = machine.safety.goggles;
-      $("ventText").textContent = machine.safety.vent;
-      $("extraSafetyText").textContent = machine.safety.extra;
-    }
-
     function calculate() {
-      const machine = currentMachine();
-      const material = currentMaterial();
-      const thickness = currentThickness();
-      const mode = machine.modes.find((item) => item.id === state.modeId);
-      const preset = currentPreset();
+      const machine = getMachine();
+      const material = getMaterial();
+      const thickness = getThickness();
+      const mode = machine.modes.find((m) => m.id === state.modeId);
+      const preset = getPreset();
       const job = getJobData();
       const rates = state.economics[state.machineId];
 
-      // Рекомендованные параметры доступны независимо от наличия макета.
+      // Вывод рекомендованных технологических параметров
       $("powerValue").textContent = String(preset.power);
       $("powerFill").style.width = `${Math.min(100, preset.power)}%`;
-      $("speedValue").textContent = formatNumber(preset.speed);
+      $("speedValue").textContent = formatNum(preset.speed);
       $("passesValue").textContent = String(preset.passes);
-      $("frequencyValue").textContent = preset.frequency === null ? "—" : String(preset.frequency);
-      $("setupLine").textContent = `${material.name} · ${thickness.label} · ${mode ? mode.name : ""}`;
-      $("setupLine").title = $("setupLine").textContent;
+
+      if (machine.id === "wattsan") {
+        $("frequencyValue").textContent = preset.frequency !== null ? String(preset.frequency) : "—";
+      } else {
+        $("assistValue").textContent = preset.assist || "Воздушный обдув";
+      }
+
+      $("setupLine").textContent = `${material.name} (${thickness.label}) · ${mode ? mode.name : ""}`;
       $("sourceCaption").textContent = job.sourceName;
       $("sourceCaption").title = job.sourceName;
       $("dataWarning").hidden = job.valid;
-      if (!job.valid) {
-        $("dataWarning").textContent = "Загрузите SVG-макет или вернитесь на вкладку ручного ввода.";
-      }
 
       if (!job.valid) {
+        $("dataWarning").textContent = "Перетащите файл .svg / .dxf (или выберите тестовый пример) либо переключитесь на «Ручной ввод».";
         ["timeValue", "costValue", "cuttingTime", "positioningTime", "idleTime", "machineCost", "wearCost", "setupCost", "totalCost"]
           .forEach((id) => { $(id).textContent = "—"; });
         $("timeFormula").textContent = "Ожидание данных макета";
         return;
       }
 
-      const lengthMm = job.lengthMm;
-      const contours = job.contours;
-      const passes = preset.passes;
+      const L = job.lengthMm;
+      const C = job.contours;
+      const V = preset.speed;
+      const N = preset.passes;
 
-      // Полезное время непосредственно лазерной обработки.
-      const cuttingSeconds = preset.speed > 0 ? (lengthMm / preset.speed) * passes : 0;
-      // Перемещение между отдельными контурами и врезки.
-      const positioningSeconds = contours * machine.positioningSeconds;
-      // Холостой ход задан коэффициентом: K = 1.05 означает +5%.
-      const baseSeconds = cuttingSeconds + positioningSeconds;
-      const idleSeconds = baseSeconds * (machine.idleFactor - 1);
-      const totalSeconds = baseSeconds + idleSeconds;
+      // 1) Время непосредственно лазерной обработки: (L / V) * N
+      const cuttingSec = V > 0 ? (L / V) * N : 0;
+      // 2) Время на врезки и переходы между контурами: C * t_врезки
+      const positioningSec = C * machine.positioningSeconds;
+      // 3) Учёт коэффициента холостых перемещений (1.05 для Wattsan, 1.15 для CO2 и TTS-PRO TF)
+      const baseSec = cuttingSec + positioningSec;
+      const idleSec = baseSec * (machine.idleFactor - 1);
+      const totalSec = baseSec + idleSec;
 
-      // В амортизацию входит каждый повторный проход луча по траектории.
-      const processingLengthM = (lengthMm * passes) / 1000;
-      const machineCostValue = (totalSeconds / 60) * rates.minute;
-      const wearCostValue = processingLengthM * rates.wear;
-      const setupCostValue = rates.setup;
-      const totalCostValue = machineCostValue + wearCostValue + setupCostValue;
+      // Себестоимость в BYN
+      const totalMetersWithPasses = (L * N) / 1000;
+      const machineCostVal = (totalSec / 60) * rates.minute;
+      const wearCostVal = totalMetersWithPasses * rates.wear;
+      const setupCostVal = rates.setup;
+      const totalCostVal = machineCostVal + wearCostVal + setupCostVal;
 
-      $("timeValue").textContent = formatDuration(totalSeconds);
-      $("timeCaption").textContent = totalSeconds >= 3600
-        ? `${formatNumber(totalSeconds / 3600, 2)} ч · мин : сек`
-        : "мин : сек · включая холостой ход";
-      $("costValue").textContent = formatMoney(totalCostValue);
-      $("totalCost").textContent = formatMoney(totalCostValue);
+      $("timeValue").textContent = formatDuration(totalSec);
+      $("timeCaption").textContent = totalSec >= 3600
+        ? `${formatNum(totalSec / 3600)} ч · формат мин:сек`
+        : "мин : сек · с учётом холостых";
 
-      $("cuttingTime").textContent = formatDuration(cuttingSeconds);
-      $("positioningTime").textContent = formatDuration(positioningSeconds);
-      $("idleTime").textContent = `+${formatDuration(idleSeconds)}`;
-      $("cuttingMeta").textContent = `${formatNumber(lengthMm)} мм / ${formatNumber(preset.speed)} мм/с × ${passes}`;
-      $("positioningMeta").textContent = `${contours} × ${formatNumber(machine.positioningSeconds, 2)} с`;
-      $("timeFormula").textContent = `T = (${formatNumber(lengthMm)} / ${formatNumber(preset.speed)} × ${passes} + ${contours} × ${formatNumber(machine.positioningSeconds, 2)}) × ${formatNumber(machine.idleFactor, 2)} = ${formatNumber(totalSeconds)} с`;
-      $("timeFormula").title = $("timeFormula").textContent;
+      $("costValue").textContent = formatMoney(totalCostVal);
+      $("totalCost").textContent = formatMoney(totalCostVal);
 
-      $("machineCost").textContent = formatMoney(machineCostValue);
-      $("machineCostMeta").textContent = `${formatDuration(totalSeconds)} × ${formatMoney(rates.minute)}/мин`;
-      $("wearCost").textContent = formatMoney(wearCostValue);
-      $("wearCostMeta").textContent = `${formatNumber(processingLengthM, 3)} м × ${formatMoney(rates.wear)}/м`;
-      $("setupCost").textContent = formatMoney(setupCostValue);
+      $("cuttingTime").textContent = formatDuration(cuttingSec);
+      $("positioningTime").textContent = formatDuration(positioningSec);
+      $("idleTime").textContent = `+${formatDuration(idleSec)}`;
+      $("cuttingMeta").textContent = `${formatNum(L)} мм / ${formatNum(V)} мм/с × ${N}`;
+      $("positioningMeta").textContent = `${C} конт. × ${formatNum(machine.positioningSeconds)} с`;
+      $("idleMeta").textContent = `+${Math.round((machine.idleFactor - 1) * 100)}% на переезды и разгон`;
+      $("timeFormula").textContent =
+        `T = (${formatNum(L)} / ${formatNum(V)} × ${N} + ${C} × ${formatNum(machine.positioningSeconds)}) × ${formatNum(machine.idleFactor)} = ${formatNum(totalSec)} с`;
+
+      $("machineCost").textContent = formatMoney(machineCostVal);
+      $("machineCostMeta").textContent = `${formatDuration(totalSec)} × ${formatMoney(rates.minute)}/мин`;
+      $("wearCost").textContent = formatMoney(wearCostVal);
+      $("wearCostMeta").textContent = `${formatNum(totalMetersWithPasses, 3)} м × ${formatMoney(rates.wear)}/м`;
+      $("setupCost").textContent = formatMoney(setupCostVal);
       $("setupCostMeta").textContent = `${material.name}, ${thickness.label} · фиксированно`;
+
       updateRatesPreview();
     }
 
     /* =========================================================
-       9. СОБЫТИЯ ИНТЕРФЕЙСА
+       10. ОБРАБОТЧИКИ СОБЫТИЙ ИНТЕРФЕЙСА
        ========================================================= */
-
     document.querySelectorAll(".machine-card").forEach((card) => {
       card.addEventListener("click", () => selectMachine(card.dataset.machine));
     });
 
-    // Стрелки клавиатуры для группы радиокнопок оборудования.
-    document.querySelector(".machine-grid").addEventListener("keydown", (event) => {
-      if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(event.key)) return;
-      event.preventDefault();
+    document.querySelector(".machine-grid").addEventListener("keydown", (e) => {
+      if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+      e.preventDefault();
       const ids = Object.keys(MACHINES);
-      const direction = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1;
-      const nextIndex = (ids.indexOf(state.machineId) + direction + ids.length) % ids.length;
-      selectMachine(ids[nextIndex]);
-      document.querySelector(`.machine-card[data-machine="${ids[nextIndex]}"]`).focus();
+      const dir = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : -1;
+      const next = ids[(ids.indexOf(state.machineId) + dir + ids.length) % ids.length];
+      selectMachine(next);
+      document.querySelector(`.machine-card[data-machine="${next}"]`).focus();
     });
 
-    $("materialSelect").addEventListener("change", (event) => {
-      state.materialId = event.target.value;
+    $("materialSelect").addEventListener("change", (e) => {
+      state.materialId = e.target.value;
       state.thicknessIndex = 0;
       populateThicknesses();
       calculate();
     });
 
-    $("thicknessSelect").addEventListener("change", (event) => {
-      state.thicknessIndex = Number.parseInt(event.target.value, 10) || 0;
+    $("thicknessSelect").addEventListener("change", (e) => {
+      state.thicknessIndex = Number.parseInt(e.target.value, 10) || 0;
       populateModes();
       calculate();
     });
 
-    $("modeSelect").addEventListener("change", (event) => {
-      state.modeId = event.target.value;
+    $("modeSelect").addEventListener("change", (e) => {
+      state.modeId = e.target.value;
       calculate();
     });
 
@@ -3013,55 +3254,45 @@
       });
     });
 
-    $("resetRatesButton").addEventListener("click", resetCurrentRates);
+    $("resetRatesBtn").addEventListener("click", resetCurrentRates);
 
-    document.querySelectorAll(".source-tab").forEach((tab) => {
-      tab.addEventListener("click", () => activateSource(tab.dataset.source));
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => activateSource(btn.dataset.source));
     });
 
-    document.querySelector(".source-tabs").addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      event.preventDefault();
-      const next = state.source === "manual" ? "svg" : "manual";
-      activateSource(next);
-      $(next === "manual" ? "manualTab" : "svgTab").focus();
+    $("cadFileInput").addEventListener("change", (e) => {
+      handleCadFile(e.target.files[0]);
     });
 
-    $("svgFileInput").addEventListener("change", (event) => {
-      handleSvgFile(event.target.files[0]);
-    });
+    $("clearCadBtn").addEventListener("click", clearCadFile);
+    $("loadSampleSvgBtn").addEventListener("click", loadSampleSvg);
+    $("loadSampleDxfBtn").addEventListener("click", loadSampleDxf);
 
-    $("clearSvgButton").addEventListener("click", clearSvg);
-
-    // Drag & Drop работает без загрузки файла куда-либо: только локальное чтение.
     const dropzone = $("dropzone");
-    ["dragenter", "dragover"].forEach((eventName) => {
-      dropzone.addEventListener(eventName, (event) => {
-        event.preventDefault();
-        event.stopPropagation();
+    ["dragenter", "dragover"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         dropzone.classList.add("dragover");
       });
     });
-
-    ["dragleave", "drop"].forEach((eventName) => {
-      dropzone.addEventListener(eventName, (event) => {
-        event.preventDefault();
-        event.stopPropagation();
+    ["dragleave", "drop"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         dropzone.classList.remove("dragover");
       });
     });
-
-    dropzone.addEventListener("drop", (event) => {
-      const file = event.dataTransfer && event.dataTransfer.files[0];
-      handleSvgFile(file);
+    dropzone.addEventListener("drop", (e) => {
+      const file = e.dataTransfer && e.dataTransfer.files[0];
+      handleCadFile(file);
     });
 
     /* =========================================================
-       10. ПЕРВИЧНАЯ ИНИЦИАЛИЗАЦИЯ
+       11. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
        ========================================================= */
-
     populateMaterials();
-    updateMachineInterface();
+    updateMachineUI();
     activateSource("manual");
   </script>
 </body>
